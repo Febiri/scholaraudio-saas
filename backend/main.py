@@ -1497,13 +1497,17 @@ async def upload_pdf(
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
 
     import uuid
+    PDFS_DIR.mkdir(parents=True, exist_ok=True)
     file_id = f"upload_{uuid.uuid4().hex[:8]}"
     saved_filename = f"{file_id}_{file.filename}"
     target_path = PDFS_DIR / saved_filename
 
-    with open(target_path, "wb") as buffer:
-        while chunk := await file.read(1024 * 1024):
-            buffer.write(chunk)
+    try:
+        with open(target_path, "wb") as buffer:
+            while chunk := await file.read(1024 * 1024):
+                buffer.write(chunk)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to save uploaded PDF: {str(e)}")
 
     # Inspect PDF metadata or first page to infer title if not provided
     doc_title = title
