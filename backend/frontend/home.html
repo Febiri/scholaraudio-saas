@@ -174,7 +174,7 @@
               Install ScholarOS on Windows, macOS, or Linux in 1 click—zero security warnings.
             </p>
           </div>
-          <button type="button" onclick="if(window.__pfDeferredInstallPrompt){window.__pfDeferredInstallPrompt.prompt();}else{alert('Click the Install icon (⊕) in your Chrome/Edge address bar, or open Menu → Install ScholarOS.');}" class="pf-btn pf-btn-primary w-full justify-center">
+          <button type="button" onclick="if(window.__pfDeferredInstallPrompt){window.__pfDeferredInstallPrompt.prompt();}else{const p=navigator.platform.toLowerCase();const os=p.includes('mac')?'macos':(p.includes('linux')?'linux':'windows');window.location.href='/api/download/desktop/'+os;}" class="pf-btn pf-btn-primary w-full justify-center">
             Install Desktop App
           </button>
         </div>
