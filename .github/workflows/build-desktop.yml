@@ -38,7 +38,7 @@ jobs:
             pkg.build = {
               appId: 'app.scholaros.desktop',
               productName: 'ScholarOS',
-              win: { target: 'nsis', icon: '../backend/static/favicon.ico', artifactName: 'ScholarOS-Setup.exe' }
+              win: { target: 'nsis', icon: '../backend/static/icon-512.png', artifactName: 'ScholarOS-Setup.exe' }
             };
             require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2));
           "
