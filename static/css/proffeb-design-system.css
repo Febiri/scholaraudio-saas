@@ -892,3 +892,23 @@ html, body {
   --pf-primary: #52B788;
   --pf-primary-hover: #40916C;
 }
+
+/* ================= NATIVE DESKTOP EDITION UI/UX ================= */
+.pf-desktop-app .pf-topbar {
+  height: 48px;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--pf-border-default);
+}
+.pf-desktop-app .pf-sidebar {
+  border-right: 1px solid var(--pf-border-default);
+}
+.pf-desktop-app .pf-sidebar,
+.pf-desktop-app .pf-topbar,
+.pf-desktop-app .pf-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.pf-desktop-app #pf-install-app-btn {
+  display: none !important;
+}

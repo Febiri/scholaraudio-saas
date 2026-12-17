@@ -761,3 +761,8 @@ window.ProfFebUI.byok = {
     }
   });
 })();
+
+// Detect Electron Desktop App in addition to standalone PWA
+if (navigator.userAgent && navigator.userAgent.includes('Electron')) {
+  document.documentElement.classList.add('pf-desktop-app');
+}
