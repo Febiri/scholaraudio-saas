@@ -374,6 +374,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
+    window.__pfDeferredInstallPrompt = e;
     const footer = document.querySelector('.pf-sidebar-footer');
     if (footer && !document.getElementById('pf-install-app-btn')) {
       const btn = document.createElement('button');

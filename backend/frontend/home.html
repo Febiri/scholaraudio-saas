@@ -941,13 +941,9 @@
               <i data-lucide="monitor" class="w-5 h-5"></i>
             </div>
             <h3 class="text-base font-bold mb-1">Desktop App</h3>
-            <p class="text-xs leading-relaxed mb-4" style="color:var(--pf-text-secondary);">Download ScholarOS directly to your computer for Windows, macOS, or Linux—just like Zotero.</p>
+            <p class="text-xs leading-relaxed mb-4" style="color:var(--pf-text-secondary);">Install ScholarOS directly on Windows, macOS, or Linux in 1 click—zero security warnings.</p>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <a href="/api/download/desktop/windows" download class="pf-btn pf-btn-secondary pf-btn-sm justify-center text-xs">Windows</a>
-            <a href="/api/download/desktop/macos" download class="pf-btn pf-btn-secondary pf-btn-sm justify-center text-xs">macOS</a>
-            <a href="/api/download/desktop/linux" download class="pf-btn pf-btn-secondary pf-btn-sm justify-center text-xs">Linux</a>
-          </div>
+          <button type="button" onclick="if(window.__pfDeferredInstallPrompt){window.__pfDeferredInstallPrompt.prompt();}else{alert('Click the Install icon (⊕) in your browser address bar, or open Menu → Install ScholarOS.');}" class="pf-btn pf-btn-secondary w-full justify-center">Install Desktop App</button>
         </div>
 
         <div class="p-6 rounded-2xl border flex flex-col justify-between" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
