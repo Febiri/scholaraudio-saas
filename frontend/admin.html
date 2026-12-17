@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Console | ProfFeb</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/proffeb-design-system.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/static/js/proffeb-ui.js" defer></script>
+</head>
+<body style="background-color: var(--pf-bg-canvas); color: var(--pf-text-primary);">
+
+  <header class="pf-topbar">
+    <div class="flex items-center gap-3">
+      <a href="/" class="flex items-center gap-2 no-underline">
+        <img src="/static/brand/proffeb-logo.svg" alt="ProfFeb" class="pf-logo-img pf-logo-light" style="height:32px;width:auto;" />
+        <img src="/static/brand/proffeb-logo-dark.svg" alt="ProfFeb" class="pf-logo-img pf-logo-dark" style="height:32px;width:auto;" />
+      </a>
+      <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">ADMIN CONSOLE</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/app" class="pf-btn pf-btn-secondary pf-btn-sm whitespace-nowrap">Open Studio</a>
+      <button type="button" onclick="ProfFebUI.theme.toggle()" class="pf-btn pf-btn-ghost pf-btn-sm p-2" title="Toggle Theme">
+        <i data-lucide="sun-moon" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Admin Login Gate -->
+    <div id="admin-auth-gate" class="max-w-md mx-auto mt-12 p-6 rounded-2xl border shadow-sm" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+      <h1 class="text-lg font-bold mb-1" style="font-family:var(--pf-font-display);">Admin Authentication</h1>
+      <p class="text-xs mb-4" style="color:var(--pf-text-secondary);">Enter your Admin Secret to manage rate limits, paywall access, and system settings.</p>
+      <input id="admin-secret-input" type="password" placeholder="Admin Secret (default: proffeb-admin-2026)" class="w-full px-3 py-2 rounded-xl border text-xs mb-3" style="background:var(--pf-bg-canvas);border-color:var(--pf-border-default);color:var(--pf-text-primary);" />
+      <button onclick="unlockAdmin()" class="pf-btn pf-btn-primary w-full">Unlock Admin Console</button>
+      <p id="admin-auth-err" class="text-xs text-rose-600 mt-2 hidden"></p>
+    </div>
+
+    <!-- Admin Dashboard Content -->
+    <div id="admin-dashboard" class="hidden space-y-6">
+      <!-- Live Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="p-4 rounded-2xl border" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <div class="text-xs font-semibold" style="color:var(--pf-text-muted);">Total Papers</div>
+          <div id="stat-papers" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+        </div>
+        <div class="p-4 rounded-2xl border" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <div class="text-xs font-semibold" style="color:var(--pf-text-muted);">Active Jobs</div>
+          <div id="stat-jobs" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+        </div>
+        <div class="p-4 rounded-2xl border" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <div class="text-xs font-semibold" style="color:var(--pf-text-muted);">Tracked IPs</div>
+          <div id="stat-ips" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+        </div>
+        <div class="p-4 rounded-2xl border" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <div class="text-xs font-semibold" style="color:var(--pf-text-muted);">Collections Users</div>
+          <div id="stat-cols" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+        </div>
+      </div>
+
+      <!-- Access & Paywall + Rate Limit Controls -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Paywall & User Limitation -->
+        <div class="p-6 rounded-2xl border space-y-4" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <h2 class="text-base font-bold" style="font-family:var(--pf-font-display);">Paywall &amp; User Limitations</h2>
+          <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer" style="border-color:var(--pf-border-subtle);">
+            <div>
+              <div class="text-xs font-bold">Require Paid Plan Before Use</div>
+              <div class="text-[11px]" style="color:var(--pf-text-muted);">When ON, new users must upgrade before using engines</div>
+            </div>
+            <input id="cfg-paywall" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <div>
+            <label class="text-xs font-semibold block mb-1">Free Tier Paper Limit</label>
+            <input id="cfg-free-limit" type="number" min="1" class="w-full px-3 py-2 rounded-xl border text-xs" style="background:var(--pf-bg-canvas);border-color:var(--pf-border-default);" />
+          </div>
+        </div>
+
+        <!-- Rate Limiting -->
+        <div class="p-6 rounded-2xl border space-y-4" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <h2 class="text-base font-bold" style="font-family:var(--pf-font-display);">Rate Limiting Controls</h2>
+          <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer" style="border-color:var(--pf-border-subtle);">
+            <div>
+              <div class="text-xs font-bold">Enable API Rate Limiting</div>
+              <div class="text-[11px]" style="color:var(--pf-text-muted);">Protects Gemini &amp; PDF download quotas</div>
+            </div>
+            <input id="cfg-ratelimit" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold block mb-1">Max Requests</label>
+              <input id="cfg-rl-max" type="number" min="1" class="w-full px-3 py-2 rounded-xl border text-xs" style="background:var(--pf-bg-canvas);border-color:var(--pf-border-default);" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold block mb-1">Window (seconds)</label>
+              <input id="cfg-rl-window" type="number" min="10" class="w-full px-3 py-2 rounded-xl border text-xs" style="background:var(--pf-bg-canvas);border-color:var(--pf-border-default);" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Announcement & Actions -->
+      <div class="p-6 rounded-2xl border space-y-4" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+        <h2 class="text-base font-bold" style="font-family:var(--pf-font-display);">System Announcement &amp; Maintenance</h2>
+        <div>
+          <label class="text-xs font-semibold block mb-1">Global Announcement Banner (optional)</label>
+          <input id="cfg-banner" type="text" placeholder="e.g. Scheduled maintenance at 10 PM UTC" class="w-full px-3 py-2 rounded-xl border text-xs" style="background:var(--pf-bg-canvas);border-color:var(--pf-border-default);" />
+        </div>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="saveAdminConfig()" class="pf-btn pf-btn-primary">Save Settings</button>
+          <button onclick="resetLimits()" class="pf-btn pf-btn-secondary">Reset Rate-Limit Buckets</button>
+          <button onclick="loadAdminStats()" class="pf-btn pf-btn-ghost">Refresh Stats</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let ADMIN_KEY = sessionStorage.getItem('pf_admin_secret') || '';
+
+    async function unlockAdmin() {
+      const val = document.getElementById('admin-secret-input').value.trim();
+      if (!val) return;
+      ADMIN_KEY = val;
+      const ok = await loadAdminStats();
+      if (ok) {
+        sessionStorage.setItem('pf_admin_secret', ADMIN_KEY);
+        document.getElementById('admin-auth-gate').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+      } else {
+        const err = document.getElementById('admin-auth-err');
+        err.textContent = 'Invalid Admin Secret.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function loadAdminStats() {
+      try {
+        const res = await fetch('/api/admin/stats', { headers: { 'X-Admin-Secret': ADMIN_KEY } });
+        if (!res.ok) return false;
+        const data = await res.json();
+        document.getElementById('stat-papers').textContent = data.total_papers ?? 0;
+        document.getElementById('stat-jobs').textContent = data.active_jobs ?? 0;
+        document.getElementById('stat-ips').textContent = data.rate_limited_ips ?? 0;
+        document.getElementById('stat-cols').textContent = data.collections_users ?? 0;
+        const c = data.config || {};
+        document.getElementById('cfg-paywall').checked = !!c.paywall_enabled;
+        document.getElementById('cfg-free-limit').value = c.free_paper_limit ?? 5;
+        document.getElementById('cfg-ratelimit').checked = !!c.rate_limit_enabled;
+        document.getElementById('cfg-rl-max').value = c.rate_limit_max ?? 30;
+        document.getElementById('cfg-rl-window').value = c.rate_limit_window ?? 60;
+        document.getElementById('cfg-banner').value = c.announcement_banner || '';
+        return true;
+      } catch { return false; }
+    }
+
+    async function saveAdminConfig() {
+      const payload = {
+        paywall_enabled: document.getElementById('cfg-paywall').checked,
+        free_paper_limit: parseInt(document.getElementById('cfg-free-limit').value, 10) || 5,
+        rate_limit_enabled: document.getElementById('cfg-ratelimit').checked,
+        rate_limit_max: parseInt(document.getElementById('cfg-rl-max').value, 10) || 30,
+        rate_limit_window: parseInt(document.getElementById('cfg-rl-window').value, 10) || 60,
+        announcement_banner: document.getElementById('cfg-banner').value.trim()
+      };
+      const res = await fetch('/api/admin/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': ADMIN_KEY },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok && window.ProfFebUI?.toast) {
+        ProfFebUI.toast({ title: 'Saved', message: 'Admin settings updated.', type: 'success' });
+      }
+    }
+
+    async function resetLimits() {
+      const res = await fetch('/api/admin/reset-limits', {
+        method: 'POST',
+        headers: { 'X-Admin-Secret': ADMIN_KEY }
+      });
+      if (res.ok) {
+        await loadAdminStats();
+        if (window.ProfFebUI?.toast) ProfFebUI.toast({ title: 'Cleared', message: 'Rate limits & job cache reset.', type: 'info' });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      if (ADMIN_KEY) {
+        document.getElementById('admin-secret-input').value = ADMIN_KEY;
+        unlockAdmin();
+      }
+    });
+  </script>
+</body>
+</html>

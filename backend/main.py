@@ -104,19 +104,32 @@ ACTIVE_SYNTHESIS_LOCK = set()
 ASYNC_JOBS: Dict[str, Dict[str, Any]] = {}
 _RATE_LIMIT_BUCKETS: Dict[str, list] = {}
 COLLECTIONS_STORE: Dict[str, list] = {}
+ADMIN_SECRET = os.getenv("ADMIN_SECRET", "proffeb-admin-2026")
+ADMIN_CONFIG: Dict[str, Any] = {
+    "rate_limit_enabled": True,
+    "rate_limit_max": 30,
+    "rate_limit_window": 60,
+    "paywall_enabled": False,
+    "free_paper_limit": 5,
+    "announcement_banner": ""
+}
 logging.basicConfig(level=logging.INFO)
 
 
-def check_rate_limit(request: Any, max_requests: int = 30, window_seconds: int = 60):
-    """Lightweight sliding-window rate limiter per client IP."""
+def check_rate_limit(request: Any, max_requests: int = None, window_seconds: int = None):
+    """Lightweight sliding-window rate limiter per client IP, controlled by Admin Config."""
+    if not ADMIN_CONFIG.get("rate_limit_enabled", True):
+        return
     import time
+    limit = max_requests if max_requests is not None else int(ADMIN_CONFIG.get("rate_limit_max", 30))
+    window = window_seconds if window_seconds is not None else int(ADMIN_CONFIG.get("rate_limit_window", 60))
     client_ip = request.client.host if request.client else "unknown"
     now = time.time()
-    bucket = [t for t in _RATE_LIMIT_BUCKETS.get(client_ip, []) if now - t < window_seconds]
-    if len(bucket) >= max_requests:
+    bucket = [t for t in _RATE_LIMIT_BUCKETS.get(client_ip, []) if now - t < window]
+    if len(bucket) >= limit:
         raise HTTPException(
             status_code=429,
-            detail=f"Rate limit exceeded ({max_requests} requests per {window_seconds}s). Please wait a moment or add your own Gemini API key in Settings."
+            detail=f"Rate limit exceeded ({limit} requests per {window}s). Please wait or upgrade your plan."
         )
     bucket.append(now)
     _RATE_LIMIT_BUCKETS[client_ip] = bucket
@@ -2654,6 +2667,61 @@ def get_service_worker():
     if p.exists():
         return FileResponse(str(p), media_type="application/javascript")
     raise HTTPException(status_code=404, detail="Service Worker not found")
+
+
+@app.get("/admin", include_in_schema=False)
+def serve_admin_dashboard():
+    p = FRONTEND_DIR / "admin.html"
+    if p.exists():
+        return FileResponse(str(p))
+    raise HTTPException(status_code=404, detail="Admin dashboard not found")
+
+
+def _require_admin(request: Any):
+    secret = (request.headers.get("X-Admin-Secret") or "").strip()
+    if secret != ADMIN_SECRET:
+        raise HTTPException(status_code=403, detail="Invalid or missing Admin Secret.")
+
+
+@app.get("/api/admin/config")
+def get_admin_config(request: Any):
+    _require_admin(request)
+    return {"config": ADMIN_CONFIG}
+
+
+@app.post("/api/admin/config")
+def update_admin_config(payload: Dict[str, Any], request: Any):
+    _require_admin(request)
+    for key in ("rate_limit_enabled", "paywall_enabled"):
+        if key in payload:
+            ADMIN_CONFIG[key] = bool(payload[key])
+    for key in ("rate_limit_max", "rate_limit_window", "free_paper_limit"):
+        if key in payload:
+            ADMIN_CONFIG[key] = max(1, int(payload[key]))
+    if "announcement_banner" in payload:
+        ADMIN_CONFIG["announcement_banner"] = str(payload["announcement_banner"]).strip()
+    return {"success": True, "config": ADMIN_CONFIG}
+
+
+@app.get("/api/admin/stats")
+def get_admin_stats(request: Any, db: Session = Depends(get_db)):
+    _require_admin(request)
+    total_papers = db.query(Paper).count()
+    return {
+        "total_papers": total_papers,
+        "active_jobs": len(ASYNC_JOBS),
+        "rate_limited_ips": len(_RATE_LIMIT_BUCKETS),
+        "collections_users": len(COLLECTIONS_STORE),
+        "config": ADMIN_CONFIG
+    }
+
+
+@app.post("/api/admin/reset-limits")
+def reset_admin_limits(request: Any):
+    _require_admin(request)
+    _RATE_LIMIT_BUCKETS.clear()
+    ASYNC_JOBS.clear()
+    return {"success": True, "message": "Rate limit buckets and job cache cleared."}
 
 
 @app.get("/api/jobs/{job_id}")
