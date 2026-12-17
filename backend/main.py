@@ -2677,20 +2677,20 @@ def serve_admin_dashboard():
     raise HTTPException(status_code=404, detail="Admin dashboard not found")
 
 
-def _require_admin(request: Any):
+def _require_admin(request: Request):
     secret = (request.headers.get("X-Admin-Secret") or "").strip()
     if secret != ADMIN_SECRET:
         raise HTTPException(status_code=403, detail="Invalid or missing Admin Secret.")
 
 
 @app.get("/api/admin/config")
-def get_admin_config(request: Any):
+def get_admin_config(request: Request):
     _require_admin(request)
     return {"config": ADMIN_CONFIG}
 
 
 @app.post("/api/admin/config")
-def update_admin_config(payload: Dict[str, Any], request: Any):
+def update_admin_config(payload: Dict[str, Any], request: Request):
     _require_admin(request)
     for key in ("rate_limit_enabled", "paywall_enabled"):
         if key in payload:
@@ -2704,7 +2704,7 @@ def update_admin_config(payload: Dict[str, Any], request: Any):
 
 
 @app.get("/api/admin/stats")
-def get_admin_stats(request: Any, db: Session = Depends(get_db)):
+def get_admin_stats(request: Request, db: Session = Depends(get_db)):
     _require_admin(request)
     total_papers = db.query(Paper).count()
     return {
@@ -2717,7 +2717,7 @@ def get_admin_stats(request: Any, db: Session = Depends(get_db)):
 
 
 @app.post("/api/admin/reset-limits")
-def reset_admin_limits(request: Any):
+def reset_admin_limits(request: Request):
     _require_admin(request)
     _RATE_LIMIT_BUCKETS.clear()
     ASYNC_JOBS.clear()
