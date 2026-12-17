@@ -405,3 +405,47 @@ window.ProfFebUI.byok = {
     else localStorage.removeItem('pf_custom_gemini_key');
   }
 };
+
+// Academic Theme Presets (Oxford Light, Parchment Sepia, Scholar Dark, Forest Study)
+(function () {
+  const applyPreset = (preset) => {
+    const html = document.documentElement;
+    if (preset === 'dark') {
+      html.setAttribute('data-theme', 'dark');
+      html.removeAttribute('data-theme-preset');
+    } else if (preset === 'forest') {
+      html.setAttribute('data-theme', 'dark');
+      html.setAttribute('data-theme-preset', 'forest');
+    } else if (preset === 'sepia') {
+      html.setAttribute('data-theme', 'light');
+      html.setAttribute('data-theme-preset', 'sepia');
+    } else {
+      html.setAttribute('data-theme', 'light');
+      html.removeAttribute('data-theme-preset');
+    }
+    localStorage.setItem('pf_theme_preset', preset);
+  };
+
+  const saved = localStorage.getItem('pf_theme_preset');
+  if (saved) applyPreset(saved);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const footer = document.querySelector('.pf-sidebar-footer');
+    if (footer && !document.getElementById('pf-theme-preset-select')) {
+      const sel = document.createElement('select');
+      sel.id = 'pf-theme-preset-select';
+      sel.title = 'Choose Academic Theme';
+      sel.className = 'pf-btn pf-btn-ghost pf-btn-sm';
+      sel.style.cssText = 'width:100%;justify-content:flex-start;font-size:12px;border:1px solid var(--pf-border-subtle);margin-bottom:4px;';
+      sel.innerHTML = `
+        <option value="oxford">Oxford Paper (Light)</option>
+        <option value="sepia">Parchment Sepia</option>
+        <option value="dark">Scholar Dark</option>
+        <option value="forest">Forest Study (Dark)</option>
+      `;
+      sel.value = saved || 'oxford';
+      sel.onchange = (e) => applyPreset(e.target.value);
+      footer.prepend(sel);
+    }
+  });
+})();

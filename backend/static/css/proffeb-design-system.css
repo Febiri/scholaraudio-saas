@@ -840,3 +840,55 @@ html, body {
 .pf-nav-item {
   white-space: nowrap;
 }
+
+/* ================= ACADEMIC COLOR PALETTE OVERRIDES & THEME PRESETS ================= */
+:root,
+[data-theme="light"] {
+  --pf-primary: #1E3A5F;
+  --pf-primary-hover: #162C49;
+  --pf-primary-subtle: #EDF2F7;
+  --pf-primary-border: #CBD5E1;
+  --pf-engine-studio: #1E3A5F;
+  --pf-engine-studio-bg: #EDF2F7;
+  --pf-engine-studio-border: #CBD5E1;
+  --pf-engine-scout: #2F6B55;
+  --pf-engine-scout-bg: #ECF4F0;
+  --pf-engine-radar: #5B4B8A;
+  --pf-engine-radar-bg: #F3F1F8;
+  --pf-engine-reviewer: #8B2635;
+  --pf-engine-reviewer-bg: #FBF0F1;
+  --pf-engine-grants: #8A5A00;
+  --pf-engine-grants-bg: #FDF6E7;
+  --pf-engine-lab: #2C5E7A;
+  --pf-engine-lab-bg: #EEF5F9;
+  --pf-engine-copilot: #2F6B55;
+  --pf-engine-copilot-bg: #ECF4F0;
+}
+
+[data-theme-preset="sepia"] {
+  --pf-bg-canvas: #F4EFE6;
+  --pf-bg-surface: #FAF6EE;
+  --pf-bg-surface-elevated: #EFE8DA;
+  --pf-bg-glass: rgba(250, 246, 238, 0.92);
+  --pf-text-primary: #2C2520;
+  --pf-text-secondary: #5A4E44;
+  --pf-text-muted: #7C6E63;
+  --pf-border-subtle: #E2D9C8;
+  --pf-border-default: #D2C6B2;
+  --pf-primary: #6B4423;
+  --pf-primary-hover: #54341A;
+}
+
+[data-theme-preset="forest"] {
+  --pf-bg-canvas: #0F1916;
+  --pf-bg-surface: #15231F;
+  --pf-bg-surface-elevated: #1C2E29;
+  --pf-bg-glass: rgba(21, 35, 31, 0.9);
+  --pf-text-primary: #E8F1EE;
+  --pf-text-secondary: #A9C2BA;
+  --pf-text-muted: #7C9990;
+  --pf-border-subtle: #243A33;
+  --pf-border-default: #2F4B42;
+  --pf-primary: #52B788;
+  --pf-primary-hover: #40916C;
+}
