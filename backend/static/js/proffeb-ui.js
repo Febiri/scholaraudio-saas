@@ -340,10 +340,28 @@
   document.addEventListener('DOMContentLoaded', () => ProfFebUI.init());
 })();
 
-// Register PWA Service Worker for desktop/mobile installability
+// Register PWA Service Worker for desktop/mobile installability + update notifications
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').then((reg) => {
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            if (window.ProfFebUI && ProfFebUI.toast) {
+              ProfFebUI.toast({
+                title: 'Update Available',
+                message: 'A new version of ProfFeb is ready. Reloading to apply...',
+                type: 'info',
+                duration: 4000
+              });
+            }
+            setTimeout(() => window.location.reload(), 2000);
+          }
+        });
+      });
+    }).catch(() => {});
   });
 }
 
