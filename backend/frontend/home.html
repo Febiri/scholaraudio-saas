@@ -22,6 +22,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/static/css/proffeb-design-system.css">
@@ -56,28 +58,67 @@
 
   <main class="max-w-5xl mx-auto px-4 sm:px-6">
 
-    <!-- ================= HERO (SIMPLE, ZOTERO-STYLE) ================= -->
-    <section class="py-16 sm:py-24 text-center max-w-3xl mx-auto">
-      <h1 class="text-4xl sm:text-6xl font-bold tracking-tight leading-tight" style="font-family: 'Fraunces', Georgia, serif; color: var(--pf-text-primary);">
-        Your personal research assistant.
-      </h1>
-      <p class="text-base sm:text-lg mt-5 leading-relaxed max-w-2xl mx-auto" style="color: var(--pf-text-secondary);">
-        ScholarOS is a free, modern research workspace to collect papers from your browser, listen to spoken audio briefings, and prepare manuscripts for publication.
-      </p>
+    <!-- ================= HERO (2-COLUMN: COPY LEFT + RESEARCHER VISUAL RIGHT) ================= -->
+    <section class="py-12 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 text-left">
+        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-tight" style="font-family: 'Fraunces', Georgia, serif; color: var(--pf-text-primary);">
+          Your personal research assistant.
+        </h1>
+        <p class="text-base sm:text-lg mt-4 leading-relaxed max-w-xl" style="color: var(--pf-text-secondary);">
+          ScholarOS is a free, modern research workspace to collect papers from your browser, listen to spoken audio briefings, and prepare manuscripts for publication.
+        </p>
 
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <button type="button" onclick="if(window.__pfDeferredInstallPrompt){window.__pfDeferredInstallPrompt.prompt();}else{document.getElementById('download').scrollIntoView({behavior:'smooth'});}" class="pf-btn pf-btn-primary pf-btn-lg px-6 py-3 text-sm font-semibold">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span>Download Desktop App</span>
-        </button>
-        <a href="/app" class="pf-btn pf-btn-secondary pf-btn-lg px-6 py-3 text-sm font-semibold">
-          <span>Open Web Version</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <button type="button" onclick="if(window.__pfDeferredInstallPrompt){window.__pfDeferredInstallPrompt.prompt();}else{document.getElementById('download').scrollIntoView({behavior:'smooth'});}" class="pf-btn pf-btn-primary pf-btn-lg px-6 py-3 text-sm font-semibold">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Download Desktop App</span>
+          </button>
+          <a href="/app" class="pf-btn pf-btn-secondary pf-btn-lg px-6 py-3 text-sm font-semibold">
+            <span>Open Web Version</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        <p class="text-xs mt-4" style="color: var(--pf-text-muted);">
+          Available for Windows, macOS, Linux, and the Web • Free account required to sync your library
+        </p>
       </div>
-      <p class="text-xs mt-4" style="color: var(--pf-text-muted);">
-        Available for Windows, macOS, Linux, and the Web • Free account required to sync your library
-      </p>
+
+      <!-- Right Hero Visual (Researcher + Audio Card + KaTeX Card) -->
+      <div class="lg:col-span-5 relative flex justify-center">
+        <div class="relative w-full max-w-md">
+          <div class="rounded-3xl overflow-hidden border shadow-xl relative" style="border-color: var(--pf-border-default); background: var(--pf-bg-surface);">
+            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=80"
+                 alt="Academic researcher reviewing literature with audio briefings"
+                 class="w-full h-80 object-cover object-top"
+                 loading="eager">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4 text-white">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white mb-1.5 inline-block">Active Spoken Synthesis</span>
+              <div class="text-sm font-bold leading-snug">LoRA: Low-Rank Adaptation of Large Language Models</div>
+              <div class="text-xs text-slate-300 mt-0.5">Edward J. Hu et al. • ICLR Oral Selection</div>
+            </div>
+          </div>
+
+          <!-- Floating Audio Card -->
+          <div class="absolute -top-3 sm:-top-5 left-2 sm:-left-5 rounded-2xl p-3 shadow-lg border max-w-[210px] z-20" style="background: var(--pf-bg-surface); border-color: var(--pf-border-subtle);">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-white shrink-0" style="background: var(--pf-primary);">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold">Neural Audio Briefing</div>
+                <div class="text-[11px]" style="color: var(--pf-text-muted);">Voice: Abeo (Scholarly)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating KaTeX Card -->
+          <div class="absolute -bottom-3 sm:-bottom-5 right-2 sm:-right-5 rounded-2xl p-3 shadow-lg border max-w-[220px] z-20" style="background: var(--pf-bg-surface); border-color: var(--pf-border-subtle);">
+            <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color: var(--pf-primary);">KaTeX Deconstruction</div>
+            <div id="hero-katex-formula" class="py-1 px-2 rounded-lg text-center text-xs font-semibold" style="background: var(--pf-bg-surface-elevated);"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ================= HOW IT WORKS (3 SIMPLE STEPS) ================= -->
@@ -185,6 +226,10 @@
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
+      if (window.katex) {
+        const el = document.getElementById('hero-katex-formula');
+        if (el) katex.render('\\Delta W = B \\times A', el, { displayMode: false, throwOnError: false });
+      }
     });
   </script>
 </body>
