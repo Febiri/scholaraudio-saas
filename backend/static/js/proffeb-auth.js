@@ -1006,3 +1006,17 @@ if (window.ProfFebAuth && !window.ProfFebAuth.getUser) {
     return window.ProfFebAuth.currentUser || null;
   };
 }
+
+// Mandatory Auth Gate on all Engine Pages (Web & Desktop App)
+window.addEventListener('DOMContentLoaded', () => {
+  const path = window.location.pathname;
+  const isPublic = path === '/' || path === '/admin' || path === '/home';
+  if (isPublic) return;
+  setTimeout(() => {
+    if (window.ProfFebAuth && !window.ProfFebAuth.currentUser) {
+      if (typeof window.ProfFebAuth.openAuthModal === 'function') {
+        window.ProfFebAuth.openAuthModal('signin');
+      }
+    }
+  }, 600);
+});

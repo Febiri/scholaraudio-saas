@@ -916,6 +916,49 @@
       </div>
     </section>
 
+    <!-- ================= GET SCHOLAROS (WEB, DESKTOP APP & BROWSER EXTENSION) ================= -->
+    <section id="get-scholaros" class="w-full">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Available Everywhere</span>
+        <h2 class="text-2xl sm:text-4xl font-bold font-display mt-2" style="color:var(--pf-text-primary);">Use ScholarOS Anywhere</h2>
+        <p class="text-sm mt-2" style="color:var(--pf-text-secondary);">Sign in or create a free account to sync your library across the web app, standalone desktop app, and browser clipper.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl border flex flex-col justify-between" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style="background:var(--pf-primary-subtle);color:var(--pf-primary);">
+              <i data-lucide="globe" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold mb-1">Web Version</h3>
+            <p class="text-xs leading-relaxed mb-5" style="color:var(--pf-text-secondary);">Access all 7 research engines, audio briefings, and AI peer review directly from any browser with zero installation.</p>
+          </div>
+          <a href="/app" class="pf-btn pf-btn-primary w-full justify-center">Open Web App</a>
+        </div>
+
+        <div class="p-6 rounded-2xl border flex flex-col justify-between" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style="background:var(--pf-engine-scout-bg);color:var(--pf-engine-scout);">
+              <i data-lucide="monitor" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold mb-1">Desktop App</h3>
+            <p class="text-xs leading-relaxed mb-5" style="color:var(--pf-text-secondary);">Install ScholarOS on Windows, macOS, or Linux for a distraction-free workspace with custom academic themes and auto-updates.</p>
+          </div>
+          <button type="button" onclick="if(document.getElementById('pf-install-app-btn')){document.getElementById('pf-install-app-btn').click();}else{alert('Click the Install icon in your browser address bar (or Menu → Install ScholarOS) to install the Desktop App.');}" class="pf-btn pf-btn-secondary w-full justify-center">Install Desktop App</button>
+        </div>
+
+        <div class="p-6 rounded-2xl border flex flex-col justify-between" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+          <div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style="background:var(--pf-engine-grants-bg);color:var(--pf-engine-grants);">
+              <i data-lucide="puzzle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold mb-1">Browser Extension</h3>
+            <p class="text-xs leading-relaxed mb-5" style="color:var(--pf-text-secondary);">Add the ScholarOS Web Clipper to Chrome or Edge to save papers, DOIs, and PDFs from any academic site in 1 click.</p>
+          </div>
+          <button type="button" onclick="alert('To add the ScholarOS Web Clipper: open chrome://extensions, enable Developer Mode, and load the /extension folder.');" class="pf-btn pf-btn-secondary w-full justify-center">Add Browser Extension</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= FINAL CALL TO ACTION BAND ================= -->
     <section class="w-full rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-950 p-8 sm:p-14 text-white relative overflow-hidden shadow-2xl">
       <div class="relative z-10 max-w-2xl">
