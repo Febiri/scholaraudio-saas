@@ -24,12 +24,49 @@ jobs:
           npm init -y
           npm install electron electron-builder --save-dev
           @"
-          const { app, BrowserWindow } = require('electron');
-          app.whenReady().then(() => {
-            const win = new BrowserWindow({ width: 1280, height: 840, title: 'ScholarOS' });
-            win.setMenuBarVisibility(false);
+          const { app, BrowserWindow, Menu, shell } = require('electron');
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1360,
+              height: 880,
+              minWidth: 1024,
+              minHeight: 680,
+              title: 'ScholarOS',
+              backgroundColor: '#FAFAF7',
+              webPreferences: { nodeIntegration: false, contextIsolation: true }
+            });
+            const menu = Menu.buildFromTemplate([
+              {
+                label: 'File',
+                submenu: [
+                  { label: 'Add Paper (DOI / PDF)', accelerator: 'CmdOrCtrl+N', click: () => win.webContents.executeJavaScript('if(window.openUploadModal)openUploadModal()') },
+                  { type: 'separator' },
+                  { role: 'quit' }
+                ]
+              },
+              { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] },
+              {
+                label: 'View',
+                submenu: [
+                  { role: 'reload' },
+                  { role: 'togglefullscreen' },
+                  { type: 'separator' },
+                  { role: 'resetZoom' },
+                  { role: 'zoomIn' },
+                  { role: 'zoomOut' }
+                ]
+              },
+              {
+                label: 'Help',
+                submenu: [
+                  { label: 'ScholarOS Website', click: () => shell.openExternal('https://scholaraudio-saas.vercel.app/') }
+                ]
+              }
+            ]);
+            Menu.setApplicationMenu(menu);
             win.loadURL('https://scholaraudio-saas.vercel.app/app');
-          });
+          }
+          app.whenReady().then(createWindow);
           app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
           "@ | Out-File -Encoding utf8 main.js
           node -e "
