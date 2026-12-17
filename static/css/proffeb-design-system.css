@@ -836,3 +836,7 @@ html, body {
   scrollbar-width: thin;
   scrollbar-color: var(--pf-border-strong) transparent;
 }
+
+.pf-nav-item {
+  white-space: nowrap;
+}
