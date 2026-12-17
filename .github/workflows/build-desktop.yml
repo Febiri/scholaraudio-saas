@@ -6,6 +6,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -35,7 +38,7 @@ jobs:
             pkg.build = {
               appId: 'app.scholaros.desktop',
               productName: 'ScholarOS',
-              win: { target: 'nsis' }
+              win: { target: 'nsis', icon: '../backend/static/favicon.ico', artifactName: 'ScholarOS-Setup.exe' }
             };
             require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2));
           "
@@ -44,4 +47,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ScholarOS-Windows-Installer
-          path: desktop-build/dist/*.exe
+          path: desktop-build/dist/ScholarOS-Setup.exe
+      - name: Publish to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop-build/dist/ScholarOS-Setup.exe

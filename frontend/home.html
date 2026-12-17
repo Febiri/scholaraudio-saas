@@ -174,9 +174,11 @@
               Install ScholarOS on Windows, macOS, or Linux in 1 click—zero security warnings.
             </p>
           </div>
-          <button type="button" onclick="if(window.__pfDeferredInstallPrompt){window.__pfDeferredInstallPrompt.prompt();}else{const p=navigator.platform.toLowerCase();const os=p.includes('mac')?'macos':(p.includes('linux')?'linux':'windows');window.location.href='/api/download/desktop/'+os;}" class="pf-btn pf-btn-primary w-full justify-center">
-            Install Desktop App
-          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <a href="https://github.com/Febiri/scholaraudio-saas/releases/latest/download/ScholarOS-Setup.exe" class="pf-btn pf-btn-primary pf-btn-sm justify-center text-xs">Windows</a>
+            <a href="/api/download/desktop/macos" download class="pf-btn pf-btn-secondary pf-btn-sm justify-center text-xs">macOS</a>
+            <a href="/api/download/desktop/linux" download class="pf-btn pf-btn-secondary pf-btn-sm justify-center text-xs">Linux</a>
+          </div>
         </div>
 
         <!-- Browser Extension -->
