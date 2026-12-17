@@ -1546,7 +1546,7 @@ async def upload_pdf(
 
 @app.post("/api/papers/fetch-pdf")
 async def fetch_paper_pdf(
-    payload: Dict[str, Any] = Body(...),
+    payload: Dict[str, Any],
     current_user: Optional[Dict[str, Any]] = Depends(get_current_user) if get_current_user else None,
     db: Session = Depends(get_db)
 ):
