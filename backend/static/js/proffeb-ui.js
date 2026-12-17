@@ -346,3 +346,33 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+
+// Desktop Standalone App detection & 1-click Install Prompt
+(function () {
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+    document.documentElement.classList.add('pf-desktop-app');
+  }
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const footer = document.querySelector('.pf-sidebar-footer');
+    if (footer && !document.getElementById('pf-install-app-btn')) {
+      const btn = document.createElement('button');
+      btn.id = 'pf-install-app-btn';
+      btn.type = 'button';
+      btn.className = 'pf-btn pf-btn-primary pf-btn-sm';
+      btn.style.cssText = 'justify-content:flex-start;width:100%;margin-bottom:4px;';
+      btn.innerHTML = '<i data-lucide="download"></i><span class="pf-sidebar-text">Install Desktop App</span>';
+      btn.onclick = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        btn.remove();
+      };
+      footer.prepend(btn);
+      if (window.lucide) lucide.createIcons();
+    }
+  });
+})();

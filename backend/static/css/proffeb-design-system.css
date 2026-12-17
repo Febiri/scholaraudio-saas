@@ -820,3 +820,19 @@ html, body {
   vertical-align: middle;
 }
 
+
+/* ================= DESKTOP STANDALONE APP (PWA) POLISH ================= */
+@media (display-mode: standalone) {
+  html, body {
+    overscroll-behavior: none;
+  }
+  .pf-sidebar, .pf-topbar, .pf-btn {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+.pf-desktop-app .pf-main-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pf-border-strong) transparent;
+}
