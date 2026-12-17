@@ -1,0 +1,47 @@
+name: Build ScholarOS Windows .exe
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Create Electron wrapper for ScholarOS
+        run: |
+          mkdir desktop-build
+          cd desktop-build
+          npm init -y
+          npm install electron electron-builder --save-dev
+          @"
+          const { app, BrowserWindow } = require('electron');
+          app.whenReady().then(() => {
+            const win = new BrowserWindow({ width: 1280, height: 840, title: 'ScholarOS' });
+            win.setMenuBarVisibility(false);
+            win.loadURL('https://scholaraudio-saas.vercel.app/app');
+          });
+          app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+          "@ | Out-File -Encoding utf8 main.js
+          node -e "
+            const pkg = require('./package.json');
+            pkg.main = 'main.js';
+            pkg.build = {
+              appId: 'app.scholaros.desktop',
+              productName: 'ScholarOS',
+              win: { target: 'nsis' }
+            };
+            require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          "
+          npx electron-builder --win
+      - name: Upload ScholarOS-Setup.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScholarOS-Windows-Installer
+          path: desktop-build/dist/*.exe

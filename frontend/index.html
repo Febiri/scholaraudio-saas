@@ -5269,6 +5269,34 @@
         </span>
       `;
 
+      // Bypass Vercel 4.5MB limit for large PDFs by uploading directly to Supabase Storage
+      if (file.size > 4 * 1024 * 1024 && window.ProfFebAuth?.supabase) {
+        try {
+          const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const { error: upErr } = await window.ProfFebAuth.supabase.storage.from('papers').upload(safeName, file, { upsert: true });
+          if (upErr) throw upErr;
+          const { data: urlData } = window.ProfFebAuth.supabase.storage.from('papers').getPublicUrl(safeName);
+          const res = await fetch('/api/papers/fetch-pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: urlData.publicUrl, title, authors, auto_process: autoProcess, mode, voice })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Failed to ingest large PDF');
+          showToast(data.message || 'Large PDF uploaded via Supabase!', 'success');
+          closeUploadModal();
+          if (typeof loadPapers === 'function') loadPapers();
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Upload & Process';
+          return;
+        } catch (sbErr) {
+          showToast('Large PDF upload error: ' + (sbErr.message || sbErr), 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Upload & Process';
+          return;
+        }
+      }
+
       try {
         const authHeaders = (window.ProfFebAuth && typeof window.ProfFebAuth.getAuthHeaders === 'function')
           ? window.ProfFebAuth.getAuthHeaders()
