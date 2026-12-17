@@ -266,7 +266,7 @@
 
               <div class="px-2 pt-1 pb-1">
                 <button type="button" onclick="ProfFebAuth.signOut()" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg transition hover:bg-red-50 dark:hover:bg-red-950/30" style="color:var(--pf-danger);background:transparent;border:none;cursor:pointer;">
-                  <i data-lucide="log-out" style="width:14px;height:14px;color:var(--pf-danger);"></i> Sign Out of ProfFeb
+                  <i data-lucide="log-out" style="width:14px;height:14px;color:var(--pf-danger);"></i> Sign Out of ScholarOS
                 </button>
               </div>
             </div>
@@ -313,8 +313,8 @@
             <!-- Modal Header -->
             <div style="padding: 1.25rem 1.5rem 1rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--pf-border-subtle);">
               <div style="display: flex; align-items: center;">
-                <img src="/static/brand/proffeb-logo.svg" alt="ProfFeb" class="pf-logo-img pf-logo-light" style="height: 32px; width: auto;" />
-                <img src="/static/brand/proffeb-logo-dark.svg" alt="ProfFeb" class="pf-logo-img pf-logo-dark" style="height: 32px; width: auto;" />
+                <img src="/static/brand/proffeb-logo.svg" alt="ScholarOS" class="pf-logo-img pf-logo-light" style="height: 32px; width: auto;" />
+                <img src="/static/brand/proffeb-logo-dark.svg" alt="ScholarOS" class="pf-logo-img pf-logo-dark" style="height: 32px; width: auto;" />
               </div>
               <button type="button" onclick="ProfFebAuth.closeModal()" class="pf-btn pf-btn-ghost pf-btn-sm" style="border-radius: 50%; width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--pf-text-muted);" aria-label="Close">
                 ✕
@@ -559,7 +559,7 @@
           if (data.session) {
             this.currentUser = data.session.user;
             this.token = data.session.access_token;
-            this.showAlert('Account created! Welcome to ProfFeb.', false);
+            this.showAlert('Account created! Welcome to ScholarOS.', false);
             setTimeout(() => {
               this.closeModal();
               this.openProfileModal();
@@ -939,7 +939,7 @@
     testVoiceSample() {
       const voiceSelect = document.getElementById('pf-input-voice');
       const voiceId = voiceSelect ? voiceSelect.value : 'en-NG-AbeoNeural';
-      const sampleText = 'Welcome to ProfFeb. I will be your academic mentor, breaking down complex mathematical proofs and research manuscripts.';
+      const sampleText = 'Welcome to ScholarOS. I will be your academic mentor, breaking down complex mathematical proofs and research manuscripts.';
 
       // Try synthesized preview via Web Speech API or friendly audible feedback
       try {
@@ -982,7 +982,7 @@
       if (window.ProfFebUI && ProfFebUI.toast) {
         ProfFebUI.toast({
           title: 'Signed Out',
-          message: 'You have been signed out of ProfFeb.',
+          message: 'You have been signed out of ScholarOS.',
           type: 'info'
         });
       }

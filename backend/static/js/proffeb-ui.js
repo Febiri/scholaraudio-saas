@@ -148,7 +148,7 @@
 
                 <!-- Engine Status Summary -->
                 <div style="font-size: 12px; color: var(--pf-text-muted); padding-top: 0.5rem; border-top: 1px solid var(--pf-border-subtle); display: flex; justify-content: space-between;">
-                  <span>ProfFeb Research OS v2.0.0</span>
+                  <span>ScholarOS Research OS v2.0.0</span>
                   <span>7 Neural Engines Operational</span>
                 </div>
               </div>
@@ -352,7 +352,7 @@ if ('serviceWorker' in navigator) {
             if (window.ProfFebUI && ProfFebUI.toast) {
               ProfFebUI.toast({
                 title: 'Update Available',
-                message: 'A new version of ProfFeb is ready. Reloading to apply...',
+                message: 'A new version of ScholarOS is ready. Reloading to apply...',
                 type: 'info',
                 duration: 4000
               });

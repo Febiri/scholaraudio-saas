@@ -104,7 +104,7 @@ except Exception:
     pass
 
 # ProfFeb Platform Metadata
-APP_NAME = "ProfFeb"
+APP_NAME = "ScholarOS"
 APP_TAGLINE = "The Global Neural Audio Research Workstation & AI Academic Mentor"
 
 # Vercel Services Internal Binding
