@@ -999,3 +999,10 @@
     ProfFebAuth.init();
   }
 })();
+
+// Ensure ProfFebAuth.getUser() is always available
+if (window.ProfFebAuth && !window.ProfFebAuth.getUser) {
+  window.ProfFebAuth.getUser = function () {
+    return window.ProfFebAuth.currentUser || null;
+  };
+}
