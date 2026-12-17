@@ -72,6 +72,13 @@
             </div>
             <input id="cfg-paywall" type="checkbox" class="w-4 h-4 accent-indigo-600" />
           </label>
+          <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer" style="border-color:var(--pf-border-subtle);">
+            <div>
+              <div class="text-xs font-bold">Show Academic Co-Pilot (E07)</div>
+              <div class="text-[11px]" style="color:var(--pf-text-muted);">Toggle visibility of Academic Co-Pilot across the app</div>
+            </div>
+            <input id="cfg-copilot" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          </label>
           <div>
             <label class="text-xs font-semibold block mb-1">Free Tier Paper Limit</label>
             <input id="cfg-free-limit" type="number" min="1" class="w-full px-3 py-2 rounded-xl border text-xs" style="background:var(--pf-bg-canvas);border-color:var(--pf-border-default);" />
@@ -147,6 +154,7 @@
         document.getElementById('stat-cols').textContent = data.collections_users ?? 0;
         const c = data.config || {};
         document.getElementById('cfg-paywall').checked = !!c.paywall_enabled;
+        document.getElementById('cfg-copilot').checked = !!c.copilot_enabled;
         document.getElementById('cfg-free-limit').value = c.free_paper_limit ?? 5;
         document.getElementById('cfg-ratelimit').checked = !!c.rate_limit_enabled;
         document.getElementById('cfg-rl-max').value = c.rate_limit_max ?? 30;
@@ -159,6 +167,7 @@
     async function saveAdminConfig() {
       const payload = {
         paywall_enabled: document.getElementById('cfg-paywall').checked,
+        copilot_enabled: document.getElementById('cfg-copilot').checked,
         free_paper_limit: parseInt(document.getElementById('cfg-free-limit').value, 10) || 5,
         rate_limit_enabled: document.getElementById('cfg-ratelimit').checked,
         rate_limit_max: parseInt(document.getElementById('cfg-rl-max').value, 10) || 30,

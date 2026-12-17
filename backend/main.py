@@ -111,6 +111,7 @@ ADMIN_CONFIG: Dict[str, Any] = {
     "rate_limit_window": 60,
     "paywall_enabled": False,
     "free_paper_limit": 5,
+    "copilot_enabled": False,
     "announcement_banner": ""
 }
 logging.basicConfig(level=logging.INFO)
@@ -2773,6 +2774,15 @@ def _require_admin(request: Request):
         raise HTTPException(status_code=403, detail="Invalid or missing Admin Secret.")
 
 
+@app.get("/api/public/config")
+def get_public_config():
+    """Public UI feature flags controlled by Admin."""
+    return {
+        "copilot_enabled": bool(ADMIN_CONFIG.get("copilot_enabled", False)),
+        "announcement_banner": ADMIN_CONFIG.get("announcement_banner", "")
+    }
+
+
 @app.get("/api/admin/config")
 def get_admin_config(request: Request):
     _require_admin(request)
@@ -2782,7 +2792,7 @@ def get_admin_config(request: Request):
 @app.post("/api/admin/config")
 def update_admin_config(payload: Dict[str, Any], request: Request):
     _require_admin(request)
-    for key in ("rate_limit_enabled", "paywall_enabled"):
+    for key in ("rate_limit_enabled", "paywall_enabled", "copilot_enabled"):
         if key in payload:
             ADMIN_CONFIG[key] = bool(payload[key])
     for key in ("rate_limit_max", "rate_limit_window", "free_paper_limit"):

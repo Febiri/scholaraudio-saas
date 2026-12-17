@@ -766,3 +766,17 @@ window.ProfFebUI.byok = {
 if (navigator.userAgent && navigator.userAgent.includes('Electron')) {
   document.documentElement.classList.add('pf-desktop-app');
 }
+
+// Hide or show Academic Co-Pilot (/agent) based on Admin Config
+window.addEventListener('DOMContentLoaded', () => {
+  fetch('/api/public/config')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((cfg) => {
+      if (cfg && cfg.copilot_enabled === false) {
+        document.querySelectorAll('a[href="/agent"]').forEach((el) => {
+          el.style.display = 'none';
+        });
+      }
+    })
+    .catch(() => {});
+});
