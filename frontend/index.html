@@ -1501,12 +1501,28 @@
     <div class="bg-dark-900 border border-dark-750 w-full max-w-md rounded-2xl shadow-2xl p-6" onclick="event.stopPropagation()">
       
       <div class="flex items-center justify-between pb-3 border-b border-dark-800 mb-4">
-        <h3 class="text-base font-bold text-white">Upload Research Paper PDF</h3>
+        <h3 class="text-base font-bold text-white">Add Research Paper</h3>
         <button onclick="closeUploadModal()" class="text-slate-400 hover:text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
+      </div>
+
+      <!-- Zotero-style Smart Paper Downloader (DOI / arXiv / URL / Title) -->
+      <div class="mb-4 p-3.5 rounded-xl bg-dark-950/80 border border-brand-500/30">
+        <label class="text-xs font-bold text-brand-300 block mb-1.5">⚡ Smart Download by DOI, arXiv, URL, or Title</label>
+        <div class="flex gap-2">
+          <input id="smart-fetch-input" type="text" placeholder="e.g. 10.1038/s41586-021-03819-2 or 2305.10601" class="flex-1 bg-dark-900 border border-dark-700 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500" />
+          <button type="button" id="smart-fetch-btn" onclick="handleSmartFetch()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition shrink-0">Fetch PDF</button>
+        </div>
+        <p id="smart-fetch-status" class="text-[12px] text-slate-400 mt-1.5">Auto-resolves open-access PDFs via Unpaywall, OpenAlex, arXiv & Semantic Scholar.</p>
+      </div>
+
+      <div class="relative flex py-1 items-center mb-3">
+        <div class="flex-grow border-t border-dark-800"></div>
+        <span class="flex-shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Or Upload Local PDF</span>
+        <div class="flex-grow border-t border-dark-800"></div>
       </div>
 
       <form id="upload-form" onsubmit="handlePdfUpload(event)" class="space-y-4">
@@ -2029,6 +2045,59 @@
       if (form) form.reset();
       const dropzone = document.getElementById('dropzone-text');
       if (dropzone) dropzone.textContent = 'Click or drag & drop research PDF here';
+      const smartInput = document.getElementById('smart-fetch-input');
+      if (smartInput) smartInput.value = '';
+    }
+
+    async function handleSmartFetch() {
+      const input = document.getElementById('smart-fetch-input');
+      const btn = document.getElementById('smart-fetch-btn');
+      const status = document.getElementById('smart-fetch-status');
+      const query = (input?.value || '').trim();
+      if (!query) {
+        showToast('Enter a DOI, arXiv ID, PDF URL, or paper title.', 'warning');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Fetching...';
+      status.textContent = 'Searching Unpaywall, OpenAlex, arXiv & Semantic Scholar...';
+      try {
+        const res = await fetch('/api/papers/fetch-pdf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, auto_process: false })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Could not fetch PDF');
+        showToast(data.message || 'Paper downloaded & added!', 'success');
+        closeUploadModal();
+        if (typeof loadPapers === 'function') loadPapers();
+      } catch (err) {
+        status.textContent = err.message;
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Fetch PDF';
+      }
+    }
+
+    function copyCitation(paper, format = 'bibtex') {
+      if (!paper) return;
+      const title = paper.title || 'Untitled';
+      const authors = paper.authors || 'Unknown';
+      const year = paper.publication_year || '2026';
+      const key = (authors.split(',')[0].trim().split(' ').pop() || 'author').toLowerCase() + year;
+      let text = '';
+      if (format === 'bibtex') {
+        text = `@article{${key},\n  title={${title}},\n  author={${authors}},\n  year={${year}}\n}`;
+      } else if (format === 'apa') {
+        text = `${authors} (${year}). ${title}.`;
+      } else {
+        text = `${authors}, "${title}," ${year}.`;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`Copied ${format.toUpperCase()} citation to clipboard!`, 'success');
+      });
     }
 
     // Test Connections

@@ -1544,6 +1544,209 @@ async def upload_pdf(
     }
 
 
+@app.post("/api/papers/fetch-pdf")
+async def fetch_paper_pdf(
+    payload: Dict[str, Any] = Body(...),
+    current_user: Optional[Dict[str, Any]] = Depends(get_current_user) if get_current_user else None,
+    db: Session = Depends(get_db)
+):
+    """Zotero-style Smart Paper Downloader: resolves DOI, arXiv ID/URL, direct PDF URL, or Paper Title
+    via Unpaywall, OpenAlex, arXiv, and Semantic Scholar, downloads the PDF, and ingests it."""
+    import re
+    import uuid
+    import httpx
+
+    raw_query = (payload.get("query") or payload.get("url") or payload.get("doi") or "").strip()
+    if not raw_query:
+        raise HTTPException(status_code=400, detail="Please provide a DOI, arXiv ID, PDF URL, or paper title.")
+
+    auto_process = bool(payload.get("auto_process", False))
+    mode = payload.get("mode") or "summary"
+    voice = payload.get("voice") or DEFAULT_TTS_VOICE
+
+    doc_title = payload.get("title") or ""
+    doc_authors = payload.get("authors") or ""
+    doc_year = str(payload.get("year") or "2026")
+    abstract_preview = payload.get("abstract") or ""
+    pdf_url = payload.get("pdf_url") or ""
+    source_name = "Direct URL"
+
+    headers = {"User-Agent": "ProfFeb/2.0 (mailto:support@proffeb.app)"}
+
+    async with httpx.AsyncClient(timeout=20.0, follow_redirects=True, headers=headers) as client:
+        # 1. Check if it's an arXiv ID or URL
+        arxiv_match = re.search(r'(?:arxiv\.org/(?:abs|pdf)/|^)(\d{4}\.\d{4,5}(?:v\d+)?)(?:\.pdf)?', raw_query, re.I)
+        if arxiv_match and not pdf_url:
+            arxiv_id = arxiv_match.group(1)
+            pdf_url = f"https://arxiv.org/pdf/{arxiv_id}.pdf"
+            source_name = "arXiv"
+            try:
+                oa_resp = await client.get(f"https://api.openalex.org/works/https://arxiv.org/abs/{arxiv_id}")
+                if oa_resp.status_code == 200:
+                    w = oa_resp.json()
+                    doc_title = doc_title or w.get("title") or f"arXiv:{arxiv_id}"
+                    doc_year = str(w.get("publication_year") or doc_year)
+                    auths = [a.get("author", {}).get("display_name", "") for a in (w.get("authorships") or [])[:5]]
+                    doc_authors = doc_authors or ", ".join([a for a in auths if a])
+            except Exception:
+                pass
+
+        # 2. Check if it's a direct PDF URL
+        elif raw_query.lower().startswith(("http://", "https://")) and (".pdf" in raw_query.lower() or pdf_url):
+            pdf_url = pdf_url or raw_query
+            source_name = "Direct PDF URL"
+
+        # 3. Check if it's a DOI
+        else:
+            doi_match = re.search(r'(10\.\d{4,9}/[-._;()/:A-Z0-9]+)', raw_query, re.I)
+            if doi_match:
+                doi = doi_match.group(1).rstrip(".")
+                source_name = "Unpaywall / OpenAlex"
+                # Try Unpaywall
+                try:
+                    up_resp = await client.get(f"https://api.unpaywall.org/v2/{doi}?email=support@proffeb.app")
+                    if up_resp.status_code == 200:
+                        up = up_resp.json()
+                        doc_title = doc_title or up.get("title") or ""
+                        doc_year = str(up.get("year") or doc_year)
+                        best_oa = up.get("best_oa_location") or {}
+                        pdf_url = pdf_url or best_oa.get("url_for_pdf") or best_oa.get("url") or ""
+                        z_auths = up.get("z_authors") or []
+                        if z_auths and not doc_authors:
+                            doc_authors = ", ".join([f"{a.get('given', '')} {a.get('family', '')}".strip() for a in z_auths[:5]])
+                except Exception:
+                    pass
+
+                # Fallback to OpenAlex by DOI
+                if not pdf_url or not doc_title:
+                    try:
+                        oa_resp = await client.get(f"https://api.openalex.org/works/https://doi.org/{doi}")
+                        if oa_resp.status_code == 200:
+                            w = oa_resp.json()
+                            doc_title = doc_title or w.get("title") or ""
+                            doc_year = str(w.get("publication_year") or doc_year)
+                            auths = [a.get("author", {}).get("display_name", "") for a in (w.get("authorships") or [])[:5]]
+                            doc_authors = doc_authors or ", ".join([a for a in auths if a])
+                            oa_loc = w.get("best_oa_location") or {}
+                            pdf_url = pdf_url or oa_loc.get("pdf_url") or ""
+                    except Exception:
+                        pass
+
+            # 4. Title / Keyword Search via OpenAlex & Semantic Scholar
+            if not pdf_url and not raw_query.lower().startswith(("http://", "https://")):
+                source_name = "OpenAlex / Semantic Scholar"
+                try:
+                    oa_resp = await client.get(
+                        "https://api.openalex.org/works",
+                        params={"search": raw_query, "filter": "is_oa:true", "per-page": 3}
+                    )
+                    if oa_resp.status_code == 200:
+                        results = oa_resp.json().get("results") or []
+                        for w in results:
+                            oa_loc = w.get("best_oa_location") or {}
+                            candidate_pdf = oa_loc.get("pdf_url")
+                            if candidate_pdf:
+                                pdf_url = candidate_pdf
+                                doc_title = doc_title or w.get("title") or raw_query
+                                doc_year = str(w.get("publication_year") or doc_year)
+                                auths = [a.get("author", {}).get("display_name", "") for a in (w.get("authorships") or [])[:5]]
+                                doc_authors = doc_authors or ", ".join([a for a in auths if a])
+                                break
+                except Exception:
+                    pass
+
+                if not pdf_url:
+                    try:
+                        s2_resp = await client.get(
+                            "https://api.semanticscholar.org/graph/v1/paper/search",
+                            params={"query": raw_query, "limit": 3, "fields": "title,authors,year,abstract,openAccessPdf"}
+                        )
+                        if s2_resp.status_code == 200:
+                            for p in (s2_resp.json().get("data") or []):
+                                oa_pdf = (p.get("openAccessPdf") or {}).get("url")
+                                if oa_pdf:
+                                    pdf_url = oa_pdf
+                                    doc_title = doc_title or p.get("title") or raw_query
+                                    doc_year = str(p.get("year") or doc_year)
+                                    abstract_preview = abstract_preview or (p.get("abstract") or "")[:1200]
+                                    auths = [a.get("name", "") for a in (p.get("authors") or [])[:5]]
+                                    doc_authors = doc_authors or ", ".join([a for a in auths if a])
+                                    break
+                    except Exception:
+                        pass
+
+        if not pdf_url:
+            raise HTTPException(
+                status_code=404,
+                detail="No open-access PDF could be found automatically for this query. If you have institutional access, open the paper in your browser and use the ProfFeb Web Clipper extension."
+            )
+
+        # Download the PDF
+        try:
+            pdf_resp = await client.get(pdf_url)
+            if pdf_resp.status_code >= 400:
+                raise HTTPException(status_code=400, detail=f"Failed to download PDF (HTTP {pdf_resp.status_code}).")
+            pdf_bytes = pdf_resp.content
+            if not pdf_bytes.startswith(b"%PDF") and "pdf" not in pdf_resp.headers.get("content-type", "").lower():
+                raise HTTPException(status_code=400, detail="The resolved URL did not return a valid PDF document.")
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"Error downloading PDF: {str(e)}")
+
+    file_id = f"fetch_{uuid.uuid4().hex[:8]}"
+    safe_slug = re.sub(r'[^a-zA-Z0-9_-]', '_', (doc_title or file_id)[:40]).strip('_') or file_id
+    target_path = PDFS_DIR / f"{file_id}_{safe_slug}.pdf"
+    with open(target_path, "wb") as f:
+        f.write(pdf_bytes)
+
+    full_verbatim_text = ""
+    try:
+        full_verbatim_text, _ = PDFProcessor.extract_verbatim_text(target_path)
+        if not abstract_preview and full_verbatim_text:
+            abstract_preview = full_verbatim_text[:1200].strip()
+    except Exception as e:
+        logger.warning(f"Could not extract verbatim text from fetched PDF: {e}")
+
+    doc_title = doc_title or safe_slug.replace("_", " ").title()
+    doc_authors = doc_authors or "Fetched Researcher"
+
+    user_id = str(current_user["id"]) if current_user and current_user.get("id") else None
+    paper = Paper(
+        user_id=user_id,
+        zotero_item_key=file_id,
+        title=doc_title,
+        authors=doc_authors,
+        abstract=abstract_preview,
+        full_text=full_verbatim_text or abstract_preview,
+        pdf_path=str(target_path),
+        has_pdf=True,
+        status="Processing" if auto_process else "Pending",
+        publication_year=doc_year
+    )
+    db.add(paper)
+    db.commit()
+    db.refresh(paper)
+
+    if auto_process:
+        asyncio.create_task(
+            execute_processing_pipeline(
+                paper_id=paper.id,
+                mode=mode,
+                voice=voice
+            )
+        )
+
+    return {
+        "success": True,
+        "source": source_name,
+        "pdf_url": pdf_url,
+        "message": f"Downloaded '{doc_title}' via {source_name}.",
+        "paper": paper.to_dict()
+    }
+
+
+
 @app.post("/api/sample-papers")
 async def load_sample_papers(db: Session = Depends(get_db)):
     """Populates the database with benchmark AI research papers for immediate out-of-the-box demoing."""
@@ -2419,6 +2622,14 @@ def get_manifest():
     if p.exists():
         return FileResponse(str(p), media_type="application/manifest+json")
     raise HTTPException(status_code=404, detail="Manifest not found")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def get_service_worker():
+    p = STATIC_DIR / "sw.js"
+    if p.exists():
+        return FileResponse(str(p), media_type="application/javascript")
+    raise HTTPException(status_code=404, detail="Service Worker not found")
 
 
 @app.get("/og-image.png", include_in_schema=False)

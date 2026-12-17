@@ -650,3 +650,10 @@
   window.ProfFebUI = ProfFebUI;
   document.addEventListener('DOMContentLoaded', () => ProfFebUI.init());
 })();
+
+// Register PWA Service Worker for desktop/mobile installability
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
