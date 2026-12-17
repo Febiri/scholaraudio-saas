@@ -199,3 +199,23 @@ CREATE INDEX IF NOT EXISTS idx_papers_user_id ON public.papers(user_id);
 CREATE INDEX IF NOT EXISTS idx_notes_user_id ON public.notes(user_id);
 CREATE INDEX IF NOT EXISTS idx_notes_paper_id ON public.notes(paper_id);
 CREATE INDEX IF NOT EXISTS idx_watchlists_user_id ON public.conference_watchlists(user_id);
+
+-- 5. Collections & Shared Reading Lists
+CREATE TABLE IF NOT EXISTS public.collections (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    paper_ids BIGINT[] DEFAULT '{}',
+    is_public BOOLEAN DEFAULT FALSE,
+    share_slug TEXT UNIQUE,
+    created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
+);
+
+ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can manage own collections" ON public.collections
+    FOR ALL USING (auth.uid() = user_id);
+
+CREATE POLICY "Anyone can view public shared collections" ON public.collections
+    FOR SELECT USING (is_public = TRUE);

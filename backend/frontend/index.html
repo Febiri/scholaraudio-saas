@@ -602,15 +602,33 @@
         <p class="text-xs max-w-md mx-auto mt-1 mb-6 leading-relaxed" style="color:var(--pf-text-secondary);">
           Upload your draft research paper PDF directly or connect your personal Zotero reference library to generate real-time neural audio briefings.
         </p>
-        <div class="flex items-center justify-center gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
           <button onclick="openUploadModal()" class="px-5 py-2.5 text-xs font-bold rounded-xl text-white shadow-sm transition flex items-center gap-1.5" style="background:var(--pf-primary);">
             <i data-lucide="upload" style="width:14px;height:14px;"></i>
-            <span>Upload PDF Manuscript</span>
+            <span>Fetch by DOI or Upload PDF</span>
           </button>
           <button onclick="if(window.ProfFebUI&&ProfFebUI.zotero)ProfFebUI.zotero.open();" class="px-5 py-2.5 text-xs font-bold rounded-xl border transition flex items-center gap-1.5" style="background:var(--pf-bg-surface-elevated);color:var(--pf-text-primary);border-color:var(--pf-border-default);">
             <i data-lucide="library" style="width:14px;height:14px;"></i>
             <span>Connect Zotero Library</span>
           </button>
+        </div>
+        <!-- 3-Step Onboarding Checklist -->
+        <div class="max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+          <div class="p-3 rounded-xl border" style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
+            <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--pf-primary);">Step 1</div>
+            <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Fetch or Upload Paper</div>
+            <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Paste a DOI, arXiv ID, or PDF</div>
+          </div>
+          <div class="p-3 rounded-xl border" style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
+            <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--pf-engine-studio);">Step 2</div>
+            <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Listen to Audio Briefing</div>
+            <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Neural voice + KaTeX math</div>
+          </div>
+          <div class="p-3 rounded-xl border" style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
+            <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--pf-engine-reviewer);">Step 3</div>
+            <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Run Reviewer #2</div>
+            <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Stress-test before submission</div>
+          </div>
         </div>
       </div>
 

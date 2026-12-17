@@ -705,3 +705,14 @@ if ('serviceWorker' in navigator) {
     }
   });
 })();
+
+// BYOK (Bring Your Own Gemini API Key) helper
+window.ProfFebUI = window.ProfFebUI || {};
+window.ProfFebUI.byok = {
+  get: () => localStorage.getItem('pf_custom_gemini_key') || '',
+  set: (key) => {
+    const clean = (key || '').trim();
+    if (clean) localStorage.setItem('pf_custom_gemini_key', clean);
+    else localStorage.removeItem('pf_custom_gemini_key');
+  }
+};

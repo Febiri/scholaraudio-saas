@@ -101,7 +101,31 @@ logger = logging.getLogger("api")
 # Active processing tasks tracking: paper_id -> {"current": int, "total": int, "percent": int, "status": str}
 ACTIVE_SYNTHESIS_PROGRESS = {}
 ACTIVE_SYNTHESIS_LOCK = set()
+ASYNC_JOBS: Dict[str, Dict[str, Any]] = {}
+_RATE_LIMIT_BUCKETS: Dict[str, list] = {}
+COLLECTIONS_STORE: Dict[str, list] = {}
 logging.basicConfig(level=logging.INFO)
+
+
+def check_rate_limit(request: Request, max_requests: int = 30, window_seconds: int = 60):
+    """Lightweight sliding-window rate limiter per client IP."""
+    import time
+    client_ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    bucket = [t for t in _RATE_LIMIT_BUCKETS.get(client_ip, []) if now - t < window_seconds]
+    if len(bucket) >= max_requests:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Rate limit exceeded ({max_requests} requests per {window_seconds}s). Please wait a moment or add your own Gemini API key in Settings."
+        )
+    bucket.append(now)
+    _RATE_LIMIT_BUCKETS[client_ip] = bucket
+
+
+def get_effective_gemini_key(request: Request) -> str:
+    """Returns user-supplied BYOK Gemini key from X-Gemini-Api-Key header if present, else server key."""
+    custom_key = (request.headers.get("X-Gemini-Api-Key") or "").strip()
+    return custom_key if custom_key else GEMINI_API_KEY
 
 # Initialize database schema safely without crashing serverless cold starts
 try:
@@ -2630,6 +2654,45 @@ def get_service_worker():
     if p.exists():
         return FileResponse(str(p), media_type="application/javascript")
     raise HTTPException(status_code=404, detail="Service Worker not found")
+
+
+@app.get("/api/jobs/{job_id}")
+def get_async_job_status(job_id: str):
+    """Returns status of an async background processing job."""
+    job = ASYNC_JOBS.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job
+
+
+@app.get("/api/collections")
+def list_collections(current_user: Optional[Dict[str, Any]] = Depends(get_current_user) if get_current_user else None):
+    """List user's reading collections / folders."""
+    uid = str(current_user["id"]) if current_user and current_user.get("id") else "anonymous"
+    return {"collections": COLLECTIONS_STORE.get(uid, [])}
+
+
+@app.post("/api/collections")
+def create_collection(
+    payload: Dict[str, Any],
+    current_user: Optional[Dict[str, Any]] = Depends(get_current_user) if get_current_user else None
+):
+    """Create a new reading collection / shared reading list."""
+    import uuid
+    uid = str(current_user["id"]) if current_user and current_user.get("id") else "anonymous"
+    name = (payload.get("name") or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Collection name is required.")
+    col = {
+        "id": uuid.uuid4().hex[:12],
+        "name": name,
+        "description": (payload.get("description") or "").strip(),
+        "paper_ids": payload.get("paper_ids") or [],
+        "is_public": bool(payload.get("is_public", False)),
+        "share_slug": uuid.uuid4().hex[:8] if payload.get("is_public") else None
+    }
+    COLLECTIONS_STORE.setdefault(uid, []).append(col)
+    return {"success": True, "collection": col}
 
 
 @app.get("/og-image.png", include_in_schema=False)
