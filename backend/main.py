@@ -2669,6 +2669,71 @@ def get_service_worker():
     raise HTTPException(status_code=404, detail="Service Worker not found")
 
 
+@app.get("/api/download/desktop/{platform}")
+def download_desktop_installer(platform: str):
+    """Generates and downloads a standalone desktop launcher/installer for Windows, macOS, or Linux."""
+    from fastapi.responses import Response
+    p = platform.lower().strip()
+    app_url = "https://scholaraudio-saas.vercel.app/app"
+    if p == "windows":
+        script = (
+            "@echo off\r\n"
+            "title ScholarOS Desktop\r\n"
+            "echo Launching ScholarOS Desktop...\r\n"
+            f"start msedge --app={app_url} 2>nul || start chrome --app={app_url} 2>nul || start {app_url}\r\n"
+        )
+        return Response(
+            content=script,
+            media_type="application/octet-stream",
+            headers={"Content-Disposition": 'attachment; filename="ScholarOS-Windows.bat"'}
+        )
+    elif p == "macos":
+        script = (
+            "#!/bin/bash\n"
+            "echo 'Launching ScholarOS Desktop...'\n"
+            f"open -na 'Google Chrome' --args --app={app_url} || open '{app_url}'\n"
+        )
+        return Response(
+            content=script,
+            media_type="application/octet-stream",
+            headers={"Content-Disposition": 'attachment; filename="ScholarOS-macOS.command"'}
+        )
+    elif p == "linux":
+        script = (
+            "#!/bin/bash\n"
+            f"xdg-open '{app_url}' >/dev/null 2>&1 &\n"
+        )
+        return Response(
+            content=script,
+            media_type="application/octet-stream",
+            headers={"Content-Disposition": 'attachment; filename="ScholarOS-Linux.sh"'}
+        )
+    raise HTTPException(status_code=400, detail="Supported platforms: windows, macos, linux")
+
+
+@app.get("/api/download/extension")
+def download_browser_extension():
+    """Packages and downloads the ScholarOS Web Clipper browser extension as a .zip file."""
+    import io, zipfile
+    from fastapi.responses import Response
+    ext_dir = BASE_DIR.parent / "extension"
+    if not ext_dir.exists():
+        ext_dir = BASE_DIR / "extension"
+    if not ext_dir.exists():
+        raise HTTPException(status_code=404, detail="Extension directory not found")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for file_path in ext_dir.rglob("*"):
+            if file_path.is_file():
+                zf.write(file_path, file_path.relative_to(ext_dir))
+    buf.seek(0)
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="ScholarOS-Web-Clipper.zip"'}
+    )
+
+
 @app.get("/admin", include_in_schema=False)
 def serve_admin_dashboard():
     p = FRONTEND_DIR / "admin.html"

@@ -941,9 +941,13 @@
               <i data-lucide="monitor" class="w-5 h-5"></i>
             </div>
             <h3 class="text-base font-bold mb-1">Desktop App</h3>
-            <p class="text-xs leading-relaxed mb-5" style="color:var(--pf-text-secondary);">Install ScholarOS on Windows, macOS, or Linux for a distraction-free workspace with custom academic themes and auto-updates.</p>
+            <p class="text-xs leading-relaxed mb-4" style="color:var(--pf-text-secondary);">Download ScholarOS directly to your computer for Windows, macOS, or Linux—just like Zotero.</p>
           </div>
-          <button type="button" onclick="if(document.getElementById('pf-install-app-btn')){document.getElementById('pf-install-app-btn').click();}else{alert('Click the Install icon in your browser address bar (or Menu → Install ScholarOS) to install the Desktop App.');}" class="pf-btn pf-btn-secondary w-full justify-center">Install Desktop App</button>
+          <div class="grid grid-cols-3 gap-2">
+            <a href="/api/download/desktop/windows" download class="pf-btn pf-btn-secondary pf-btn-sm justify-center text-xs">Windows</a>
+            <a href="/api/download/desktop/macos" download class="pf-btn pf-btn-secondary pf-btn-sm justify-center text-xs">macOS</a>
+            <a href="/api/download/desktop/linux" download class="pf-btn pf-btn-secondary pf-btn-sm justify-center text-xs">Linux</a>
+          </div>
         </div>
 
         <div class="p-6 rounded-2xl border flex flex-col justify-between" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
@@ -952,9 +956,9 @@
               <i data-lucide="puzzle" class="w-5 h-5"></i>
             </div>
             <h3 class="text-base font-bold mb-1">Browser Extension</h3>
-            <p class="text-xs leading-relaxed mb-5" style="color:var(--pf-text-secondary);">Add the ScholarOS Web Clipper to Chrome or Edge to save papers, DOIs, and PDFs from any academic site in 1 click.</p>
+            <p class="text-xs leading-relaxed mb-5" style="color:var(--pf-text-secondary);">Download the ScholarOS Web Clipper (.zip) to save papers, DOIs, and PDFs from any browser tab in 1 click.</p>
           </div>
-          <button type="button" onclick="alert('To add the ScholarOS Web Clipper: open chrome://extensions, enable Developer Mode, and load the /extension folder.');" class="pf-btn pf-btn-secondary w-full justify-center">Add Browser Extension</button>
+          <a href="/api/download/extension" download class="pf-btn pf-btn-secondary w-full justify-center">Download Extension (.zip)</a>
         </div>
       </div>
     </section>
