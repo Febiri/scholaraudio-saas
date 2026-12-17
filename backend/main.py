@@ -1481,6 +1481,23 @@ def switch_paper_mode(paper_id: int, req: SwitchModeRequest, db: Session = Depen
         return {"success": True, "paper": paper.to_dict()}
 
 
+def compress_pdf_inplace(path: Path) -> None:
+    """Compress PDF streams and remove unused objects via PyMuPDF to reduce storage size."""
+    if fitz is None:
+        return
+    try:
+        tmp_path = path.with_suffix(".tmp.pdf")
+        doc = fitz.open(path)
+        doc.save(str(tmp_path), garbage=4, deflate=True, clean=True)
+        doc.close()
+        if tmp_path.exists() and tmp_path.stat().st_size < path.stat().st_size:
+            tmp_path.replace(path)
+        elif tmp_path.exists():
+            tmp_path.unlink()
+    except Exception as e:
+        logger.warning(f"PDF compression skipped: {e}")
+
+
 @app.post("/api/upload")
 async def upload_pdf(
     file: UploadFile = File(...),
@@ -1506,6 +1523,7 @@ async def upload_pdf(
         with open(target_path, "wb") as buffer:
             while chunk := await file.read(1024 * 1024):
                 buffer.write(chunk)
+        compress_pdf_inplace(target_path)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to save uploaded PDF: {str(e)}")
 
