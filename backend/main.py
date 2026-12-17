@@ -1570,21 +1570,24 @@ async def upload_pdf(
 
     initial_status = "Processing" if auto_process else "Pending"
     user_id = str(current_user["id"]) if current_user and current_user.get("id") else None
-    paper = Paper(
-        user_id=user_id,
-        zotero_item_key=file_id,
-        title=doc_title,
-        authors=doc_authors,
-        abstract=abstract_preview,
-        full_text=full_verbatim_text or abstract_preview,
-        pdf_path=str(target_path),
-        has_pdf=True,
-        status=initial_status,
-        publication_year=str(import_year := 2026)
-    )
-    db.add(paper)
-    db.commit()
-    db.refresh(paper)
+    try:
+        paper = Paper(
+            user_id=user_id,
+            zotero_item_key=file_id,
+            title=doc_title,
+            authors=doc_authors,
+            abstract=abstract_preview,
+            full_text=full_verbatim_text or abstract_preview,
+            pdf_path=str(target_path),
+            has_pdf=True,
+            status=initial_status,
+            publication_year=str(import_year := 2026)
+        )
+        db.add(paper)
+        db.commit()
+        db.refresh(paper)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database save error: {str(e)}")
 
     # Launch processing asynchronously in background to ensure upload responds in milliseconds
     if auto_process:
