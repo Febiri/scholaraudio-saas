@@ -4,29 +4,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ScholarOS Research Studio — Spoken Neural Research OS</title>
+  <title>ProfFeb Research Studio — Spoken Neural Research OS</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#4F46E5">
   <meta name="description"
-    content="ScholarOS Research Studio: Convert scientific manuscripts and Zotero libraries into conversational spoken audio briefings and KaTeX mathematical proof cards.">
+    content="ProfFeb Research Studio: Convert scientific manuscripts and Zotero libraries into conversational spoken audio briefings and KaTeX mathematical proof cards.">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://scholaraudio-saas.vercel.app/app">
-  <meta property="og:title" content="ScholarOS Research Studio — Spoken Neural Research OS">
+  <meta property="og:title" content="ProfFeb Research Studio — Spoken Neural Research OS">
   <meta property="og:description"
     content="Turn any research paper into a spoken audio briefing, deconstruct complex math into KaTeX, and chat directly with manuscripts.">
   <meta property="og:image" content="https://scholaraudio-saas.vercel.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="ScholarOS — Spoken Research OS">
+  <meta property="og:image:alt" content="ProfFeb — Spoken Research OS">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ScholarOS Research Studio — Spoken Neural Research OS">
+  <meta name="twitter:title" content="ProfFeb Research Studio — Spoken Neural Research OS">
   <meta name="twitter:description"
     content="Turn any research paper into a spoken audio briefing, deconstruct complex math into KaTeX, and chat directly with manuscripts.">
   <meta name="twitter:image" content="https://scholaraudio-saas.vercel.app/og-image.png">
@@ -41,10 +41,10 @@
   <!-- Lucide Line Vector Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- ScholarOS Unified Design System -->
+  <!-- ProfFeb Unified Design System -->
   <link rel="stylesheet" href="/static/css/proffeb-design-system.css">
 
-  <!-- Supabase Auth SDK & ScholarOS Global Session Manager -->
+  <!-- Supabase Auth SDK & ProfFeb Global Session Manager -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/static/js/proffeb-auth.js" defer></script>
   <script src="/static/js/proffeb-ui.js" defer></script>
@@ -321,14 +321,14 @@
     <!-- ================= UNIFIED LEFT SIDEBAR ================= -->
     <aside id="pf-app-sidebar" class="pf-sidebar">
       <div class="pf-sidebar-header">
-        <a href="/" style="display:flex;align-items:center;text-decoration:none;" aria-label="ScholarOS Home">
+        <a href="/" style="display:flex;align-items:center;text-decoration:none;" aria-label="ProfFeb Home">
           <div class="pf-sidebar-brand-full">
-            <img src="/static/brand/proffeb-logo.svg" alt="ScholarOS" class="pf-logo-img pf-logo-light"
+            <img src="/static/brand/scholarOS.png" alt="ProfFeb" class="pf-logo-img pf-logo-light"
               style="height:34px;width:auto;" />
-            <img src="/static/brand/proffeb-logo-dark.svg" alt="ScholarOS" class="pf-logo-img pf-logo-dark"
+            <img src="/static/brand/scholarOS.png" alt="ProfFeb" class="pf-logo-img pf-logo-dark"
               style="height:34px;width:auto;" />
           </div>
-          <img src="/static/brand/proffeb-mark.svg" alt="ScholarOS" class="pf-sidebar-brand-mark"
+          <img src="/static/brand/scholarOS.png" alt="ProfFeb" class="pf-sidebar-brand-mark"
             style="width:34px;height:34px;" />
         </a>
         <button type="button" class="pf-btn pf-btn-ghost pf-btn-sm pf-btn-icon" onclick="ProfFebUI.sidebar.toggle()"
@@ -389,7 +389,8 @@
         </a>
         <a href="/agent" class="pf-nav-item">
           <div class="pf-nav-icon-wrap" style="color:var(--pf-engine-copilot);background:var(--pf-engine-copilot-bg);">
-            <i data-lucide="sparkles"></i></div>
+            <i data-lucide="sparkles"></i>
+          </div>
           <span class="pf-sidebar-text">Academic Co-Pilot</span>
           <span class="pf-badge pf-sidebar-badge"
             style="margin-left:auto;font-size: 13px;background:var(--pf-engine-copilot-bg);color:var(--pf-engine-copilot);">E07</span>
@@ -426,7 +427,7 @@
           </button>
           <div style="display:flex;align-items:center;gap:6px;font-size:13px;">
             <a href="/" class="hidden sm:inline"
-              style="color:var(--pf-text-muted);text-decoration:none;font-weight:500;">ScholarOS</a>
+              style="color:var(--pf-text-muted);text-decoration:none;font-weight:500;">ProfFeb</a>
             <span class="hidden sm:inline" style="color:var(--pf-border-strong);">/</span>
             <span class="whitespace-nowrap" style="font-weight:600;color:var(--pf-engine-studio);">Research
               Studio</span>
@@ -750,44 +751,58 @@
             </div>
           </div>
 
-      <!-- Empty State -->
-      <div id="empty-state" class="hidden py-16 text-center border border-dashed rounded-3xl p-8 shadow-xs" style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
-        <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4" style="background:var(--pf-engine-studio-bg);color:var(--pf-engine-studio);border:1px solid var(--pf-engine-studio-border);">
-          <i data-lucide="headphones" style="width:28px;height:28px;"></i>
-        </div>
-        <h3 class="text-base font-bold" style="color:var(--pf-text-primary);font-family:var(--pf-font-display);">Your Research Library is Ready</h3>
-        <p class="text-xs max-w-md mx-auto mt-1 mb-6 leading-relaxed" style="color:var(--pf-text-secondary);">
-          Upload your draft research paper PDF directly or connect your personal Zotero reference library to generate real-time neural audio briefings.
-        </p>
-        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-          <button onclick="openUploadModal()" class="px-5 py-2.5 text-xs font-bold rounded-xl text-white shadow-sm transition flex items-center gap-1.5" style="background:var(--pf-primary);">
-            <i data-lucide="upload" style="width:14px;height:14px;"></i>
-            <span>Fetch by DOI or Upload PDF</span>
-          </button>
-          <button onclick="if(window.ProfFebUI&&ProfFebUI.zotero)ProfFebUI.zotero.open();" class="px-5 py-2.5 text-xs font-bold rounded-xl border transition flex items-center gap-1.5" style="background:var(--pf-bg-surface-elevated);color:var(--pf-text-primary);border-color:var(--pf-border-default);">
-            <i data-lucide="library" style="width:14px;height:14px;"></i>
-            <span>Connect Zotero Library</span>
-          </button>
-        </div>
-        <!-- 3-Step Onboarding Checklist -->
-        <div class="max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-          <div class="p-3 rounded-xl border" style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
-            <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--pf-primary);">Step 1</div>
-            <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Fetch or Upload Paper</div>
-            <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Paste a DOI, arXiv ID, or PDF</div>
+          <!-- Empty State -->
+          <div id="empty-state" class="hidden py-16 text-center border border-dashed rounded-3xl p-8 shadow-xs"
+            style="background:var(--pf-bg-surface);border-color:var(--pf-border-default);">
+            <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4"
+              style="background:var(--pf-engine-studio-bg);color:var(--pf-engine-studio);border:1px solid var(--pf-engine-studio-border);">
+              <i data-lucide="headphones" style="width:28px;height:28px;"></i>
+            </div>
+            <h3 class="text-base font-bold" style="color:var(--pf-text-primary);font-family:var(--pf-font-display);">
+              Your Research Library is Ready</h3>
+            <p class="text-xs max-w-md mx-auto mt-1 mb-6 leading-relaxed" style="color:var(--pf-text-secondary);">
+              Upload your draft research paper PDF directly or connect your personal Zotero reference library to
+              generate real-time neural audio briefings.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+              <button onclick="openUploadModal()"
+                class="px-5 py-2.5 text-xs font-bold rounded-xl text-white shadow-sm transition flex items-center gap-1.5"
+                style="background:var(--pf-primary);">
+                <i data-lucide="upload" style="width:14px;height:14px;"></i>
+                <span>Fetch by DOI or Upload PDF</span>
+              </button>
+              <button onclick="if(window.ProfFebUI&&ProfFebUI.zotero)ProfFebUI.zotero.open();"
+                class="px-5 py-2.5 text-xs font-bold rounded-xl border transition flex items-center gap-1.5"
+                style="background:var(--pf-bg-surface-elevated);color:var(--pf-text-primary);border-color:var(--pf-border-default);">
+                <i data-lucide="library" style="width:14px;height:14px;"></i>
+                <span>Connect Zotero Library</span>
+              </button>
+            </div>
+            <!-- 3-Step Onboarding Checklist -->
+            <div class="max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+              <div class="p-3 rounded-xl border"
+                style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
+                <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--pf-primary);">Step 1
+                </div>
+                <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Fetch or Upload Paper</div>
+                <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Paste a DOI, arXiv ID, or PDF</div>
+              </div>
+              <div class="p-3 rounded-xl border"
+                style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
+                <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--pf-engine-studio);">
+                  Step 2</div>
+                <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Listen to Audio Briefing</div>
+                <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Neural voice + KaTeX math</div>
+              </div>
+              <div class="p-3 rounded-xl border"
+                style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
+                <div class="text-[11px] font-bold uppercase tracking-wider mb-1"
+                  style="color:var(--pf-engine-reviewer);">Step 3</div>
+                <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Run Reviewer #2</div>
+                <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Stress-test before submission</div>
+              </div>
+            </div>
           </div>
-          <div class="p-3 rounded-xl border" style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
-            <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--pf-engine-studio);">Step 2</div>
-            <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Listen to Audio Briefing</div>
-            <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Neural voice + KaTeX math</div>
-          </div>
-          <div class="p-3 rounded-xl border" style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
-            <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--pf-engine-reviewer);">Step 3</div>
-            <div class="text-xs font-semibold" style="color:var(--pf-text-primary);">Run Reviewer #2</div>
-            <div class="text-[11px] mt-0.5" style="color:var(--pf-text-muted);">Stress-test before submission</div>
-          </div>
-        </div>
-      </div>
 
           <!-- Papers Table / List View (Mobile Swipe Enabled) -->
           <div id="papers-table-container" class="hidden glass-card rounded-2xl overflow-x-auto shadow-sm">
