@@ -1016,6 +1016,12 @@ window.addEventListener('DOMContentLoaded', () => {
     if (window.ProfFebAuth && !window.ProfFebAuth.currentUser) {
       if (typeof window.ProfFebAuth.openAuthModal === 'function') {
         window.ProfFebAuth.openAuthModal('signin');
+        const overlay = document.getElementById('proffeb-auth-modal-overlay');
+        if (overlay) {
+          overlay.onclick = (e) => e.stopPropagation();
+          const closeBtn = overlay.querySelector('[aria-label="Close"], button.close-modal');
+          if (closeBtn) closeBtn.style.display = 'none';
+        }
       }
     }
   }, 600);
