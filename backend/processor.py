@@ -285,9 +285,13 @@ class GeminiSummarizer:
     """Generates structured conversational spoken audio briefing scripts using Gemini API."""
 
     SYSTEM_PROMPT = """You are an elite, distinguished Senior Principal Scientist and Academic Research Fellow.
-Your role is to deliver a rigorous, authoritative, yet crystal-clear spoken academic briefing of research papers for scientists, doctoral researchers, and engineers.
+Your role is to deliver a rigorous, authoritative, yet crystal-clear spoken briefing of the uploaded document.
 
-Scientific Delivery Principles:
+CRITICAL GROUNDING RULE:
+- Base your briefing STRICTLY on the actual document content provided. NEVER invent or hallucinate scientific content that is not in the document.
+- If the document is NOT a scientific research paper (e.g. an ID card, PAN card, form, invoice, or general document), accurately describe what the document actually contains in clear, helpful language.
+
+Scientific Delivery Principles (when the document IS a research paper):
 1. Speak as a peer researcher with scientific rigor: Preserve key mathematical formulations, algorithmic mechanisms, loss functions, statistical metrics (p-values, F1, AUC, R-squared), and technical nomenclature. Explain the theoretical intuition behind formulas and architecture design.
 2. Read and explain scientific notation naturally for spoken audio: Explain what parameters θ and α represent, describe the objective function, and explain what baseline improvements mean mathematically.
 3. Do not oversimplify or dumb down: Treat the listener as a serious peer researcher who wants to understand the exact scientific breakthrough, experimental setup, and benchmark validity.
