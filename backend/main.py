@@ -107,7 +107,7 @@ COLLECTIONS_STORE: Dict[str, list] = {}
 logging.basicConfig(level=logging.INFO)
 
 
-def check_rate_limit(request: Request, max_requests: int = 30, window_seconds: int = 60):
+def check_rate_limit(request: Any, max_requests: int = 30, window_seconds: int = 60):
     """Lightweight sliding-window rate limiter per client IP."""
     import time
     client_ip = request.client.host if request.client else "unknown"
@@ -122,7 +122,7 @@ def check_rate_limit(request: Request, max_requests: int = 30, window_seconds: i
     _RATE_LIMIT_BUCKETS[client_ip] = bucket
 
 
-def get_effective_gemini_key(request: Request) -> str:
+def get_effective_gemini_key(request: Any) -> str:
     """Returns user-supplied BYOK Gemini key from X-Gemini-Api-Key header if present, else server key."""
     custom_key = (request.headers.get("X-Gemini-Api-Key") or "").strip()
     return custom_key if custom_key else GEMINI_API_KEY
