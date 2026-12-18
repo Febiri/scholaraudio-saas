@@ -12,6 +12,7 @@ dependencies = [
     "google-genai>=0.1.0",
     "edge-tts>=6.1.0",
     "sqlalchemy>=2.0.0",
+    "pg8000>=1.30.0",
     "python-multipart>=0.0.6",
     "pydantic>=2.0.0",
     "python-dotenv>=1.0.0",
