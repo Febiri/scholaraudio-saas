@@ -2,6 +2,11 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
+  <script>
+    if (window.__TAURI__ || window.__TAURI_INTERNALS__ || (navigator.userAgent && navigator.userAgent.includes('Electron')) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+      window.location.replace('/app');
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ScholarOS — Your Personal Research Assistant</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">

@@ -780,3 +780,26 @@ window.addEventListener('DOMContentLoaded', () => {
     })
     .catch(() => {});
 });
+
+// Desktop App Update Check (Tauri / Electron / Standalone)
+window.addEventListener('DOMContentLoaded', () => {
+  const isDesktop = !!(window.__TAURI__ || window.__TAURI_INTERNALS__ || (navigator.userAgent && navigator.userAgent.includes('Electron')) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+  if (!isDesktop) return;
+  document.documentElement.classList.add('pf-desktop-app');
+  const CURRENT_DESKTOP_VER = 'v1.0.4';
+  fetch('https://api.github.com/repos/Febiri/scholaraudio-saas/releases/latest')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((rel) => {
+      if (rel && rel.tag_name && rel.tag_name !== CURRENT_DESKTOP_VER) {
+        if (window.ProfFebUI && ProfFebUI.toast) {
+          ProfFebUI.toast({
+            title: 'Desktop Update Available (' + rel.tag_name + ')',
+            message: 'A new version of ScholarOS Desktop is ready. Download the latest installer from Releases.',
+            type: 'info',
+            duration: 8000
+          });
+        }
+      }
+    })
+    .catch(() => {});
+});
