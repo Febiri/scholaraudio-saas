@@ -64,6 +64,13 @@ jobs:
               }
             ]);
             Menu.setApplicationMenu(menu);
+            win.webContents.setWindowOpenHandler(({ url }) => {
+              if (url.includes('accounts.google.com') || url.includes('supabase.co/auth')) {
+                shell.openExternal(url);
+                return { action: 'deny' };
+              }
+              return { action: 'allow' };
+            });
             win.loadURL('https://scholaraudio-saas.vercel.app/app');
           }
           app.whenReady().then(createWindow);
