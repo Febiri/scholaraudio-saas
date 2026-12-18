@@ -496,13 +496,15 @@ async def execute_processing_pipeline(
 # API Endpoints
 @app.get("/api/health")
 def health_check():
-    from database import engine as _db_engine
+    from database import engine as _db_engine, DB_INIT_ERROR
     return {
         "status": "online",
         "service": "ScholarOS",
         "version": "2.0.0",
         "serverless": IS_SERVERLESS,
-        "database": getattr(_db_engine.dialect, "name", "unknown")
+        "database": getattr(_db_engine.dialect, "name", "unknown"),
+        "db_url_set": bool(os.getenv("DATABASE_URL")),
+        "db_error": DB_INIT_ERROR
     }
 
 
