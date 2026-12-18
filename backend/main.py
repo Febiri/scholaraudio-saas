@@ -496,11 +496,13 @@ async def execute_processing_pipeline(
 # API Endpoints
 @app.get("/api/health")
 def health_check():
+    from database import engine as _db_engine
     return {
         "status": "online",
-        "service": "ProfFeb",
+        "service": "ScholarOS",
         "version": "2.0.0",
-        "serverless": IS_SERVERLESS
+        "serverless": IS_SERVERLESS,
+        "database": getattr(_db_engine.dialect, "name", "unknown")
     }
 
 
