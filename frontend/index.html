@@ -1709,6 +1709,15 @@
               Extension</button>
           </div>
 
+          <!-- Color Highlighter Toolbar -->
+          <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border" style="background:var(--pf-bg-surface-elevated);border-color:var(--pf-border-subtle);">
+            <span class="text-xs font-semibold" style="color:var(--pf-text-secondary);">Highlight Selected Text:</span>
+            <button type="button" onclick="highlightSelection('#FEF08A', 'Yellow')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-900 border border-yellow-300" style="background:#FEF08A;">Yellow</button>
+            <button type="button" onclick="highlightSelection('#BBF7D0', 'Green')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-900 border border-emerald-300" style="background:#BBF7D0;">Green</button>
+            <button type="button" onclick="highlightSelection('#BFDBFE', 'Blue')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-900 border border-blue-300" style="background:#BFDBFE;">Blue</button>
+            <button type="button" onclick="highlightSelection('#FBCFE8', 'Pink')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-900 border border-pink-300" style="background:#FBCFE8;">Pink</button>
+          </div>
+
           <!-- Notes Cards Container -->
           <div id="paper-notes-list" class="space-y-3 pt-1">
             <!-- Populated via JS -->
@@ -5366,3 +5375,30 @@
 </body>
 
 </html>
+
+<script>
+window.highlightSelection = function (color, label) {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.toString().trim()) {
+    if (typeof showToast === 'function') showToast('Select any text in the paper first, then click a highlight color.', 'info');
+    return;
+  }
+  const text = sel.toString().trim();
+  try {
+    const range = sel.getRangeAt(0);
+    const mark = document.createElement('mark');
+    mark.style.backgroundColor = color;
+    mark.style.color = '#0F172A';
+    mark.style.padding = '0 2px';
+    mark.style.borderRadius = '3px';
+    range.surroundContents(mark);
+    sel.removeAllRanges();
+  } catch (_) {}
+  const noteInput = document.getElementById('note-content-input');
+  if (noteInput) {
+    noteInput.value = `[${label} Highlight] "${text}"`;
+    noteInput.focus();
+  }
+  if (typeof showToast === 'function') showToast(`Highlighted in ${label}! Click Save Note to keep it.`, 'success');
+};
+</script>
