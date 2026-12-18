@@ -2643,19 +2643,23 @@
       if (text) text.textContent = 'Syncing...';
 
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
         const authHeaders = (window.ProfFebAuth && typeof window.ProfFebAuth.getAuthHeaders === 'function')
           ? window.ProfFebAuth.getAuthHeaders()
           : {};
         const res = await fetch('/api/sync', {
           method: 'POST',
+          signal: controller.signal,
           headers: { 'Content-Type': 'application/json', ...authHeaders },
           body: JSON.stringify({
             library_id: zoteroId || undefined,
             api_key: zoteroKey || undefined,
             library_type: zoteroType,
-            limit: 30
+            limit: 15
           })
         });
+        clearTimeout(timeoutId);
 
         const data = await res.json();
         if (res.ok && data.success) {
