@@ -141,6 +141,62 @@ def get_effective_gemini_key(request: Any) -> str:
     custom_key = (request.headers.get("X-Gemini-Api-Key") or "").strip()
     return custom_key if custom_key else GEMINI_API_KEY
 
+
+def _supabase_headers(user_token: Optional[str] = None) -> Dict[str, str]:
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or SUPABASE_KEY or ""
+    token = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or user_token or key
+    return {
+        "apikey": key,
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation"
+    }
+
+
+def supabase_sync_papers_rest(papers_list: List[Dict[str, Any]], user_id: Optional[str], user_token: Optional[str] = None):
+    """Persist papers to Supabase PostgreSQL via REST API (bypasses psycopg2/pg8000 on serverless)."""
+    if not SUPABASE_URL or not SUPABASE_KEY or not user_id:
+        return
+    try:
+        import httpx
+        rows = []
+        for p in papers_list:
+            rows.append({
+                "user_id": user_id,
+                "zotero_item_key": p.get("zotero_item_key"),
+                "title": (p.get("title") or "Untitled")[:500],
+                "authors": (p.get("authors") or "")[:500],
+                "abstract": p.get("abstract") or "",
+                "publication_year": str(p.get("publication_year") or ""),
+                "journal": (p.get("journal") or "")[:250],
+                "has_pdf": bool(p.get("has_pdf", False)),
+                "status": p.get("status") or "Pending"
+            })
+        if rows:
+            with httpx.Client(timeout=8.0) as client:
+                client.post(f"{SUPABASE_URL}/rest/v1/papers", headers=_supabase_headers(user_token), json=rows)
+    except Exception as e:
+        logger.warning(f"Supabase REST upsert skipped: {e}")
+
+
+def supabase_fetch_papers_rest(user_id: str, user_token: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Fetch user's papers from Supabase PostgreSQL via REST API."""
+    if not SUPABASE_URL or not SUPABASE_KEY or not user_id:
+        return []
+    try:
+        import httpx
+        with httpx.Client(timeout=8.0) as client:
+            resp = client.get(
+                f"{SUPABASE_URL}/rest/v1/papers",
+                headers=_supabase_headers(user_token),
+                params={"user_id": f"eq.{user_id}", "order": "id.desc", "limit": "100"}
+            )
+            if resp.status_code == 200:
+                return resp.json() or []
+    except Exception as e:
+        logger.warning(f"Supabase REST fetch skipped: {e}")
+    return []
+
 # Initialize database schema safely without crashing serverless cold starts
 try:
     init_db()
@@ -1004,6 +1060,9 @@ async def sync_zotero(
 
     user_id = str(current_user["id"]) if current_user and current_user.get("id") else None
     result = service.sync_library(db=db, limit=req.limit or 25, user_id=user_id)
+    if user_id and result.get("success"):
+        synced_rows = db.query(Paper).filter(Paper.user_id == user_id).order_by(desc(Paper.created_at)).limit(30).all()
+        supabase_sync_papers_rest([p.to_dict(include_full_text=False) for p in synced_rows], user_id, current_user.get("token") if current_user else None)
     return result
 
 
@@ -1067,6 +1126,13 @@ def list_papers(
         if p.id in ACTIVE_SYNTHESIS_PROGRESS:
             p_dict["synthesis_progress"] = ACTIVE_SYNTHESIS_PROGRESS[p.id]
         paper_list.append(p_dict)
+
+    if total_count == 0 and user_id:
+        rest_papers = supabase_fetch_papers_rest(user_id=user_id, user_token=current_user.get("token") if current_user else None)
+        if rest_papers:
+            paper_list = rest_papers
+            total_count = len(rest_papers)
+            ready_count = sum(1 for rp in rest_papers if rp.get("status") == "Ready")
 
     return {
         "total": total_count,
@@ -1604,6 +1670,9 @@ async def upload_pdf(
             )
         )
 
+    if user_id:
+        supabase_sync_papers_rest([paper.to_dict(include_full_text=False)], user_id, current_user.get("token") if current_user else None)
+
     return {
         "success": True,
         "message": f"Successfully uploaded '{doc_title}'.",
@@ -1803,6 +1872,9 @@ async def fetch_paper_pdf(
                 voice=voice
             )
         )
+
+    if user_id:
+        supabase_sync_papers_rest([paper.to_dict(include_full_text=False)], user_id, current_user.get("token") if current_user else None)
 
     return {
         "success": True,
