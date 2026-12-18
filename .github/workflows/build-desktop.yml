@@ -51,8 +51,38 @@ jobs:
 
           @"
           #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+          use tauri::menu::{MenuBuilder, SubmenuBuilder};
+          use tauri::Manager;
+
           fn main() {
               tauri::Builder::default()
+                  .setup(|app| {
+                      let file_menu = SubmenuBuilder::new(app, "File")
+                          .text("add_paper", "Add Paper (DOI / PDF)")
+                          .separator()
+                          .quit()
+                          .build()?;
+                      let view_menu = SubmenuBuilder::new(app, "View")
+                          .text("reload", "Reload")
+                          .build()?;
+                      let help_menu = SubmenuBuilder::new(app, "Help")
+                          .text("about", "ScholarOS v1.0.5")
+                          .build()?;
+                      let menu = MenuBuilder::new(app)
+                          .items(&[&file_menu, &view_menu, &help_menu])
+                          .build()?;
+                      app.set_menu(menu)?;
+                      Ok(())
+                  })
+                  .on_menu_event(|app, event| {
+                      if let Some(win) = app.get_webview_window("main") {
+                          match event.id().as_ref() {
+                              "add_paper" => { let _ = win.eval("if(window.openUploadModal)openUploadModal();"); }
+                              "reload" => { let _ = win.eval("window.location.reload();"); }
+                              _ => {}
+                          }
+                      }
+                  })
                   .run(tauri::generate_context!())
                   .expect("error while running ScholarOS");
           }
