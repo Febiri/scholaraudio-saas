@@ -71,6 +71,7 @@ def _create_safe_engine(url: str):
                 cursor.close()
 
     # Attempt 1: Configured database URL (Supabase PostgreSQL or SQLite)
+    global DB_INIT_ERROR
     if norm_url.startswith("postgresql"):
         try:
             eng = create_engine(
@@ -92,6 +93,7 @@ def _create_safe_engine(url: str):
                     logger.info(f"Successfully connected via pg8000 driver to {eng.url.host}")
                     return eng
             except Exception as e2:
+                DB_INIT_ERROR = f"psycopg2: {e} | pg8000: {e2}"
                 logger.warning(f"pg8000 fallback also failed: {e2}")
     else:
         try:
@@ -142,6 +144,7 @@ def _create_safe_engine(url: str):
 engine = _create_safe_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
+DB_INIT_ERROR = None
 
 
 class Paper(Base):
