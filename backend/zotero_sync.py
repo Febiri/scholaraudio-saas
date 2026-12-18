@@ -174,11 +174,10 @@ class ZoteroSyncService:
                 publication_year = self._extract_year(data.get("date", ""))
                 journal = data.get("publicationTitle") or data.get("conferenceName") or data.get("proceedingsTitle") or ""
 
-                # Check if paper already exists in DB
-                filter_cond = [Paper.zotero_item_key == item_key]
-                if user_id:
-                    filter_cond.append(Paper.user_id == user_id)
-                paper = db.query(Paper).filter(*filter_cond).first()
+                # Check if paper already exists in DB (zotero_item_key is globally unique)
+                paper = db.query(Paper).filter(Paper.zotero_item_key == item_key).first()
+                if paper and user_id and not paper.user_id:
+                    paper.user_id = user_id
 
                 # Attempt PDF download if not already downloaded
                 pdf_path = None
