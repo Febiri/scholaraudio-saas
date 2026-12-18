@@ -791,13 +791,19 @@ window.addEventListener('DOMContentLoaded', () => {
     .then((r) => (r.ok ? r.json() : null))
     .then((rel) => {
       if (rel && rel.tag_name && rel.tag_name !== CURRENT_DESKTOP_VER) {
-        if (window.ProfFebUI && ProfFebUI.toast) {
-          ProfFebUI.toast({
-            title: 'Desktop Update Available (' + rel.tag_name + ')',
-            message: 'A new version of ScholarOS Desktop is ready. Download the latest installer from Releases.',
-            type: 'info',
-            duration: 8000
-          });
+        if (!document.getElementById('pf-desktop-update-bar')) {
+          const bar = document.createElement('div');
+          bar.id = 'pf-desktop-update-bar';
+          bar.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;background:var(--pf-bg-surface);border:1px solid var(--pf-primary);border-radius:12px;padding:12px 16px;box-shadow:0 10px 25px rgba(0,0,0,0.18);display:flex;align-items:center;gap:12px;max-width:360px;';
+          bar.innerHTML = `
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;color:var(--pf-text-primary);">Update Available (${rel.tag_name})</div>
+              <div style="font-size:11px;color:var(--pf-text-secondary);margin-top:2px;">Click Update to install over your current version.</div>
+            </div>
+            <a href="https://github.com/Febiri/scholaraudio-saas/releases/latest/download/ScholarOS-Setup.exe" class="pf-btn pf-btn-primary pf-btn-sm" style="white-space:nowrap;text-decoration:none;">Update Now</a>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--pf-text-muted);cursor:pointer;font-size:16px;line-height:1;">&times;</button>
+          `;
+          document.body.appendChild(bar);
         }
       }
     })
