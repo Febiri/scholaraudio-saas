@@ -176,7 +176,7 @@ class ZoteroSyncService:
 
                 # Check if paper already exists in DB (zotero_item_key is globally unique)
                 paper = db.query(Paper).filter(Paper.zotero_item_key == item_key).first()
-                if paper and user_id and not paper.user_id:
+                if paper and user_id:
                     paper.user_id = user_id
 
                 # Attempt PDF download if not already downloaded
