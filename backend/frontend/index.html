@@ -2512,9 +2512,12 @@
       btn.textContent = 'Fetching...';
       status.textContent = 'Searching Unpaywall, OpenAlex, arXiv & Semantic Scholar...';
       try {
+        const authHeaders = (window.ProfFebAuth && typeof window.ProfFebAuth.getAuthHeaders === 'function')
+          ? window.ProfFebAuth.getAuthHeaders()
+          : {};
         const res = await fetch('/api/papers/fetch-pdf', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders },
           body: JSON.stringify({ query, auto_process: false })
         });
         const data = await res.json();
@@ -5291,9 +5294,12 @@
           const { error: upErr } = await window.ProfFebAuth.supabase.storage.from('papers').upload(safeName, file, { upsert: true });
           if (upErr) throw upErr;
           const { data: urlData } = window.ProfFebAuth.supabase.storage.from('papers').getPublicUrl(safeName);
+          const authHeaders = (window.ProfFebAuth && typeof window.ProfFebAuth.getAuthHeaders === 'function')
+            ? window.ProfFebAuth.getAuthHeaders()
+            : {};
           const res = await fetch('/api/papers/fetch-pdf', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...authHeaders },
             body: JSON.stringify({ query: urlData.publicUrl, title, authors, auto_process: autoProcess, mode, voice })
           });
           const data = await res.json();
