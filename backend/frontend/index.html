@@ -2439,8 +2439,8 @@
     // Load Settings from LocalStorage
     function loadSettingsToInputs() {
       const geminiKey = localStorage.getItem('zam_gemini_key') || '';
-      const zoteroId = localStorage.getItem('zam_zotero_id') || '';
-      const zoteroKey = localStorage.getItem('zam_zotero_key') || '';
+      const zoteroId = localStorage.getItem('zam_zotero_id') || localStorage.getItem('pf_zotero_user_id') || '';
+      const zoteroKey = localStorage.getItem('zam_zotero_key') || localStorage.getItem('pf_zotero_api_key') || '';
       const voice = localStorage.getItem('zam_voice') || 'en-NG-AbeoNeural';
       const defMode = localStorage.getItem('zam_preferred_mode') || 'summary';
       const dbUrl = localStorage.getItem('zam_db_url') || '';
@@ -2610,8 +2610,8 @@
       const text = document.getElementById('sync-btn-text');
       const spinner = document.getElementById('sync-spinner');
 
-      const zoteroId = localStorage.getItem('zam_zotero_id') || '';
-      const zoteroKey = localStorage.getItem('zam_zotero_key') || '';
+      const zoteroId = localStorage.getItem('zam_zotero_id') || localStorage.getItem('pf_zotero_user_id') || '';
+      const zoteroKey = localStorage.getItem('zam_zotero_key') || localStorage.getItem('pf_zotero_api_key') || '';
       const zoteroType = localStorage.getItem('zam_zotero_type') || 'user';
 
       // If user hasn't configured credentials yet, open the friendly configuration modal
