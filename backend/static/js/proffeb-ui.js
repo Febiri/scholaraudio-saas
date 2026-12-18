@@ -475,7 +475,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const isDesktop = !!(window.__TAURI__ || window.__TAURI_INTERNALS__ || (navigator.userAgent && navigator.userAgent.includes('Electron')) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
   if (!isDesktop) return;
   document.documentElement.classList.add('pf-desktop-app');
-  const CURRENT_DESKTOP_VER = 'v1.0.4';
+  const CURRENT_DESKTOP_VER = localStorage.getItem('pf_desktop_ver') || 'v1.0.4';
   fetch('https://api.github.com/repos/Febiri/scholaraudio-saas/releases/latest')
     .then((r) => (r.ok ? r.json() : null))
     .then((rel) => {
@@ -487,12 +487,20 @@ window.addEventListener('DOMContentLoaded', () => {
           bar.innerHTML = `
             <div style="flex:1;min-width:0;">
               <div style="font-size:13px;font-weight:700;color:var(--pf-text-primary);">Update Available (${rel.tag_name})</div>
-              <div style="font-size:11px;color:var(--pf-text-secondary);margin-top:2px;">Click Update to install over your current version.</div>
+              <div style="font-size:11px;color:var(--pf-text-secondary);margin-top:2px;">Click Update Now to apply and refresh.</div>
             </div>
-            <a href="https://github.com/Febiri/scholaraudio-saas/releases/latest/download/ScholarOS-Setup.exe" class="pf-btn pf-btn-primary pf-btn-sm" style="white-space:nowrap;text-decoration:none;">Update Now</a>
+            <button type="button" id="pf-apply-update-btn" class="pf-btn pf-btn-primary pf-btn-sm" style="white-space:nowrap;">Update Now</button>
             <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--pf-text-muted);cursor:pointer;font-size:16px;line-height:1;">&times;</button>
           `;
           document.body.appendChild(bar);
+          document.getElementById('pf-apply-update-btn').onclick = async () => {
+            localStorage.setItem('pf_desktop_ver', rel.tag_name);
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+            window.location.reload();
+          };
         }
       }
     })
