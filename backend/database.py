@@ -20,6 +20,9 @@ import logging
 
 logger = logging.getLogger("database")
 
+DB_INIT_ERROR = None
+
+
 def _create_safe_engine(url: str):
     import os
     import tempfile
@@ -144,7 +147,6 @@ def _create_safe_engine(url: str):
 engine = _create_safe_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
-DB_INIT_ERROR = None
 
 
 class Paper(Base):
