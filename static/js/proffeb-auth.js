@@ -313,8 +313,8 @@
             <!-- Modal Header -->
             <div style="padding: 1.25rem 1.5rem 1rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--pf-border-subtle);">
               <div style="display: flex; align-items: center;">
-                <img src="/static/brand/proffeb-logo.svg" alt="ScholarOS" class="pf-logo-img pf-logo-light" style="height: 32px; width: auto;" />
-                <img src="/static/brand/proffeb-logo-dark.svg" alt="ScholarOS" class="pf-logo-img pf-logo-dark" style="height: 32px; width: auto;" />
+                <img src="/static/brand/scholarOS.png" alt="ScholarOS" class="pf-logo-img pf-logo-light" style="height: 32px; width: auto;" />
+                <img src="/static/brand/scholarOS.png" alt="ScholarOS" class="pf-logo-img pf-logo-dark" style="height: 32px; width: auto;" />
               </div>
               <button type="button" onclick="ProfFebAuth.closeModal()" class="pf-btn pf-btn-ghost pf-btn-sm" style="border-radius: 50%; width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--pf-text-muted);" aria-label="Close">
                 ✕
