@@ -961,3 +961,25 @@ html, body {
 [id$="-modal"] .text-slate-400 {
   color: var(--pf-text-secondary) !important;
 }
+
+/* ================= FIX STICKY TOPBAR ON SCROLL & FULL MODAL THEME ================= */
+html, body, .pf-app-shell, .pf-main-wrapper {
+  overflow-x: clip !important;
+}
+[id*="modal"] .bg-slate-900,
+[id*="modal"] .bg-slate-950,
+[id*="modal"] .bg-dark-900,
+[id*="modal"] .bg-dark-950 {
+  background-color: var(--pf-bg-surface) !important;
+  color: var(--pf-text-primary) !important;
+}
+[id*="modal"] .bg-slate-800,
+[id*="modal"] .bg-dark-800 {
+  background-color: var(--pf-bg-surface-elevated) !important;
+  color: var(--pf-text-primary) !important;
+}
+[id*="modal"] .border-slate-800,
+[id*="modal"] .border-slate-700,
+[id*="modal"] .border-dark-800 {
+  border-color: var(--pf-border-default) !important;
+}
