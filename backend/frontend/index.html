@@ -2833,6 +2833,9 @@
 
       grid.innerHTML = '';
       tableBody.innerHTML = '';
+      if (allPapers.length > 0 && typeof currentViewMode !== 'undefined' && currentViewMode !== 'list') {
+        grid.classList.remove('hidden');
+      }
 
       let filtered = allPapers.filter(p => {
         if (currentFilter === 'ready' && p.status !== 'Ready') return false;
