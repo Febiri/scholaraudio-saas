@@ -133,9 +133,14 @@
                       </div>
                     </div>
                     <button type="button" class="pf-btn pf-btn-secondary pf-btn-sm" onclick="ProfFebUI.settings.close(); ProfFebUI.zotero.open();">
-                      Configure
+                      Advanced
                     </button>
                   </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                    <input id="pf-settings-zotero-id" type="text" placeholder="Zotero User ID" value="${localStorage.getItem('pf_zotero_user_id') || ''}" style="padding:6px 10px;border-radius:8px;border:1px solid var(--pf-border-default);background:var(--pf-bg-surface);color:var(--pf-text-primary);font-size:12px;" />
+                    <input id="pf-settings-zotero-key" type="password" placeholder="Zotero API Key" value="${localStorage.getItem('pf_zotero_api_key') || ''}" style="padding:6px 10px;border-radius:8px;border:1px solid var(--pf-border-default);background:var(--pf-bg-surface);color:var(--pf-text-primary);font-size:12px;" />
+                  </div>
+                  <button type="button" class="pf-btn pf-btn-primary pf-btn-sm" style="margin-top:8px;" onclick="localStorage.setItem('pf_zotero_user_id', document.getElementById('pf-settings-zotero-id').value.trim()); localStorage.setItem('pf_zotero_api_key', document.getElementById('pf-settings-zotero-key').value.trim()); ProfFebUI.toast({title:'Saved', message:'Zotero credentials saved in Settings.', type:'success'});">Save Zotero</button>
                 </div>
 
                 <!-- Audio Cache Controls -->
