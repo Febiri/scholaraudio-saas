@@ -1002,3 +1002,26 @@ html, body, .pf-app-shell, .pf-main-wrapper {
 [id*="modal"] .text-slate-500 {
   color: var(--pf-text-secondary) !important;
 }
+
+/* ================= COHESIVE EDITORIAL MODAL STYLING ================= */
+[id*="modal"] > div {
+  background-color: var(--pf-bg-surface) !important;
+  border-color: var(--pf-border-default) !important;
+  color: var(--pf-text-primary) !important;
+}
+[id*="modal"] input,
+[id*="modal"] textarea,
+[id*="modal"] select {
+  background-color: var(--pf-bg-canvas) !important;
+  border-color: var(--pf-border-default) !important;
+  color: var(--pf-text-primary) !important;
+}
+[id*="modal"] .academic-prose blockquote {
+  background: var(--pf-bg-surface-elevated) !important;
+  border-left: 3px solid var(--pf-primary) !important;
+  color: var(--pf-text-secondary) !important;
+}
+[id*="modal"] .academic-prose code {
+  background: var(--pf-bg-surface-elevated) !important;
+  color: var(--pf-primary) !important;
+}
