@@ -983,3 +983,22 @@ html, body, .pf-app-shell, .pf-main-wrapper {
 [id*="modal"] .border-dark-800 {
   border-color: var(--pf-border-default) !important;
 }
+
+/* ================= HIGH-CONTRAST TEXT INSIDE PAPER DETAILS MODAL & PROSE ================= */
+[id*="modal"] .academic-prose,
+[id*="modal"] .academic-prose p,
+[id*="modal"] .academic-prose li,
+[id*="modal"] .academic-prose h1,
+[id*="modal"] .academic-prose h2,
+[id*="modal"] .academic-prose h3,
+[id*="modal"] .academic-prose h4,
+[id*="modal"] .text-slate-100,
+[id*="modal"] .text-slate-200,
+[id*="modal"] .text-slate-300,
+[id*="modal"] .text-white {
+  color: var(--pf-text-primary) !important;
+}
+[id*="modal"] .text-slate-400,
+[id*="modal"] .text-slate-500 {
+  color: var(--pf-text-secondary) !important;
+}
