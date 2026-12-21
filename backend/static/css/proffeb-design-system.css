@@ -1025,3 +1025,25 @@ html, body, .pf-app-shell, .pf-main-wrapper {
   background: var(--pf-bg-surface-elevated) !important;
   color: var(--pf-primary) !important;
 }
+
+/* ================= PROFESSIONAL ACADEMIC COLORS FOR PAPER DETAILS MODAL & CHAT ================= */
+#paper-chat-messages {
+  background-color: var(--pf-bg-surface-elevated) !important;
+  border-color: var(--pf-border-default) !important;
+}
+#paper-chat-messages .bg-emerald-600,
+#paper-chat-messages .bg-emerald-500 {
+  background-color: var(--pf-primary) !important;
+  color: #ffffff !important;
+}
+[id*="modal"] .bg-emerald-500\/10,
+[id*="modal"] .bg-emerald-500\/20,
+[id*="modal"] .bg-emerald-600 {
+  background-color: var(--pf-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--pf-primary) !important;
+}
+[id*="modal"] .text-emerald-400,
+[id*="modal"] .text-emerald-300 {
+  color: var(--pf-primary) !important;
+}
