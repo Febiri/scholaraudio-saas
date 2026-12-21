@@ -1216,13 +1216,13 @@ def extract_paper_text(paper_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/papers/{paper_id}/chat")
-def chat_with_paper_endpoint(paper_id: int, payload: PaperChatRequest, db: Session = Depends(get_db)):
+def chat_with_paper_endpoint(paper_id: int, payload: PaperChatRequest, request: Request, db: Session = Depends(get_db)):
     """Dynamic conversational AI mentor to ask questions and chat with a research paper."""
     paper = db.query(Paper).filter(Paper.id == paper_id).first()
     if not paper:
         raise HTTPException(status_code=404, detail="Paper not found")
 
-    summarizer = GeminiSummarizer(api_key=GEMINI_API_KEY, model=GEMINI_MODEL)
+    summarizer = GeminiSummarizer(api_key=get_effective_gemini_key(request), model=GEMINI_MODEL)
     breakdown = {
         "problem": paper.summary_problem or "",
         "methodology": paper.summary_methodology or "",
